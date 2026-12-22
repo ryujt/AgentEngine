@@ -1,0 +1,50 @@
+{
+  "source": "tools.camp/src/lib",
+  "version": "2.0.0",
+  "revision": "70cad5729c8d9c1ea62b898fc3ab266bf6f2d895",
+  "sourceDirty": false,
+  "files": [
+    {
+      "name": "markdown-renderer.js",
+      "sha256": "fdcdb75adeb134d0455d866018c7122cbcd03f2a0871e2195589ff24babb4be5"
+    },
+    {
+      "name": "smartmd.js",
+      "sha256": "05c8376817fa0d9e1cbb0ce85ef080755f65c643938b1a50949c9d41d8759ec2"
+    },
+    {
+      "name": "cjk-emphasis.js",
+      "sha256": "06177568cbef241892f62ab8cfc57a700480be1cc6dbd1750ca57e2d2ec2a620"
+    },
+    {
+      "name": "block-parser.js",
+      "sha256": "f385cd28f05eb3f40593614f437ecf42ca43410d2e553d2b5ff3142d93c3f9a2"
+    },
+    {
+      "name": "diagram.js",
+      "sha256": "8aa7cfe9c5aaf3fd46f8bc7031a47d85d3096b9fe18213a47afb3d9aeb0807c7"
+    },
+    {
+      "name": "jobflow.js",
+      "sha256": "b27e229b71b9dc157374a677d7eea5a63be51e84e6fe038d74b39b04b5bc2f87"
+    },
+    {
+      "name": "layout.js",
+      "sha256": "a7cc3bb4639e974671b06462ca92e81771def058b0f3d4b3bd8a85834e06974e"
+    },
+    {
+      "name": "state.js",
+      "sha256": "4c4847b01cf9084045f85420e5e526294be25db6405bc2476f7c61f6615d61f8"
+    },
+    {
+      "name": "navigation.js",
+      "sha256": "c0f2bbb4df24ed17ec5d8bd9b222178d5da1006852d2b8426c6b9e35f5e8194a"
+    },
+    {
+      "name": "form-spec.js",
+      "sha256": "bc7fc537ad4cf03494281bb2b390b7ed4d465b099fec7138d38fe4244c5b0d4b",
+      "origin": "smartmd-chat",
+      "sourceDirty": true
+    }
+  ]
+}

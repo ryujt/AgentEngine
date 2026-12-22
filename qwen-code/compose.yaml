@@ -1,0 +1,43 @@
+name: chatengine-rust
+services:
+  engine:
+    image: local/chatengine-rust:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PYTHON_PACKAGES: ${PYTHON_PACKAGES:-}
+    container_name: chatengine-rust
+    init: true
+    restart: always
+    stop_grace_period: 30s
+    ports:
+      - "127.0.0.1:3002:3002"
+    env_file:
+      - path: .env
+        format: raw
+      - path: .env.docker
+        format: raw
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3002"
+      CHATENGINE_ROOT: /app
+      CHATENGINE_ENV_FILE: /app/.env
+      CHATENGINE_DATA_DIR: /var/lib/chatengine/data
+      CHATENGINE_WORKSPACE: /var/lib/chatengine/workspace
+      CHATENGINE_SKILLS_DIR: /app/skills
+    volumes:
+      - data:/var/lib/chatengine/data
+      - workspace:/var/lib/chatengine/workspace
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  data:
+  workspace:

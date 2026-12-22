@@ -1,0 +1,7 @@
+target/
+codex-rs/target/
+node_modules/
+.env
+.env.docker
+.chatengine/
+workspace/

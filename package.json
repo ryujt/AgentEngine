@@ -1,0 +1,18 @@
+{
+  "name": "chatengine",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "docker:qwen:up": "cd qwen-code && docker compose up -d --build --wait",
+    "docker:qwen:down": "cd qwen-code && docker compose stop",
+    "docker:codex:up": "cd codex && docker compose up -d --build --wait",
+    "docker:codex:down": "cd codex && docker compose stop",
+    "dev:console": "npm --prefix console run dev",
+    "build:console": "npm --prefix console run build",
+    "test:console": "npm --prefix console test",
+    "test:skills-sync": "node --test tests/skills-sync.test.mjs"
+  }
+}

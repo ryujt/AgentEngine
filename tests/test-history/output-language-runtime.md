@@ -1,0 +1,39 @@
+# Native response language enforcement
+
+2026-11-10. Scope: common Rust engine behavior for generated responses. Root owns translated packaged skills, provenance hashes, README and deployment; the runtime implementation agent owns the language guard and native fixture coverage. The previous runtime clock establishes the unchanged per-execution header and profile/continuation contract.
+
+## Contract and design
+
+- A mandatory Korean-default/English-allowed instruction is injected for every native/custom execution, continued turn and child, immediately after the existing clock. It does not enter application identity or saved user history.
+- `src/output_language.rs` permits Hangul and ASCII English letters, numbers, neutral punctuation/code syntax and emoji. Other alphabetic scripts are rejected, together with nonalphabetic CJK ideographic radicals/numerals. Hangul Jamo and decomposed Korean remain valid. This is a deterministic script guard plus a language instruction, not a semantic detector for other languages written with the same Latin alphabet.
+- Generated provider content and visible thinking deltas are checked before forwarding. A twelve-byte boundary tail catches JSON UTF-16 escapes split across chunks, including supplementary ideographs. Final accumulated public text/thinking is checked again. Rejected chunks are never forwarded; earlier valid prefixes may already have streamed.
+- Rejected answer text emits the fixed Korean `OUTPUT_LANGUAGE_INVALID` error and fails the turn without saving its generated answer history or executing pending tool calls. Foreign-script private thinking instead suppresses that response's public thinking while allowing a valid answer or tool loop to continue. Suppressed thinking without any answer or tool call fails explicitly. The engine does not delete answer characters, alter report structures, retry the provider or repeat side effects.
+- Generated question labels/options, approval explanations and structured response values are checked at their user-facing boundary. Native `structured_output` and question arguments are checked before assistant/tool frames, including the single-question fallback form; child terminal structured values are checked again.
+- Original user input, tool argument identifiers, raw tool results and source/business data remain unchanged. They can contain foreign-script source data; the model must describe their meaning in Korean or English. Original provider reasoning is also retained only in private protocol/session `reasoning_content` so thinking/tool continuation stays compatible, independently of public thinking blocks. This policy does not rewrite existing saved conversations, workspace files or raw diagnostic artifacts.
+
+## OUTPUT-LANGUAGE-20261110-01 — formatter and script boundaries
+
+- Environment: local Rust tests with no configured model endpoint or developer credentials. Foreign-script test samples use Rust Unicode escapes, leaving no literal ideographs in source files.
+- Initial `cargo fmt --check` failed on one newly added function signature; `cargo fmt` corrected it. `cargo test --locked output_language`: 2/2 pure guard tests passed (77 pre-existing tests filtered).
+- Coverage: normal Korean/English/code/emoji, decomposed Hangul/Jamo, normal Hangul escapes; BMP, compatibility, supplementary and radical ideographs; Japanese, Cyrillic, Greek and escaped/surrogate-pair forms.
+
+## OUTPUT-LANGUAGE-20261110-02 — native HTTP/streaming fixtures
+
+- Command: `cargo test --locked output_language`. First expanded result: 4/5 passed. The raw MCP round-trip fixture initially supplied an incomplete `mcpServers` configuration and received HTTP400 before the product path; this was a test setup defect. It was corrected to the existing native HTTP/read-only MCP fixture contract.
+- Subsequent result: 5/5 PASS, 77 unrelated tests filtered. Real localhost OpenAI SSE and Ollama NDJSON routes exercise default/custom prompts and continuation. A valid prefix streams, a mixed foreign-script chunk fails before exposure, no pending MCP call executes, and the existing saved conversation remains byte-identical. Original foreign-script user input remains intact in the next model request.
+- Additional coverage: thinking deltas, escapes split between chunks, question options and structured response values; valid Korean/English output succeeds. Child generated text fails and returns an error to its parent without leaking foreign-script text. Actual MCP arguments/results containing an ideograph round-trip unchanged.
+
+## OUTPUT-LANGUAGE-20261110-03 — child structured and question fallback coverage
+
+- Added the child `structured_output` path and the platform's single-question fallback to the same native fixture regressions. No real model calls or service restarts occurred.
+- Command: `cargo fmt`; `cargo test --locked output_language`; final `cargo fmt --check` and scoped `git diff --check`.
+- Result: 5/5 focused tests PASS (77 unrelated tests filtered), including child structured and fallback question coverage. Formatter and scoped whitespace checks pass. The full Rust suite and packaged-skill manifest checks are root-owned once translation/provenance updates finish; they are not claimed as executed by this agent.
+- A local Unicode-script inventory from Node's built-in `Script=Han` property additionally identified nonalphabetic Han marks outside the main CJK blocks (`0x16fe2` and `0x16ff0` ranges). These ranges and regression samples were added; no runtime dependency was introduced. An exploratory Python `regex` availability check found that optional development module absent; Node supplied the inventory instead.
+
+## OUTPUT-LANGUAGE-20261110-04 — isolate private thinking without breaking valid answers
+
+- New condition: root's separately owned real-provider check found that strict reasoning failure could abort an otherwise valid Korean translation request while the model considered foreign-script source terms. The runtime agent made no provider calls and did not restart services; root owns the original live failure evidence.
+- Compatibility decision: retain the original private protocol reasoning, separate it from public thinking, and suppress public thinking from the first invalid delta through the end of that provider response. Previously emitted valid prefixes can remain visible, but the assistant's final thinking block is cleared. A single safe `response.thinking_suppressed` log contains channel/count only. Body text, user questions and structured answer checks remain fail-closed.
+- Protocol basis: [DeepSeek's official thinking-mode documentation](https://api-docs.deepseek.com/guides/thinking_mode/) requires complete `reasoning_content` replay for tool-bearing thinking requests and describes HTTP400 when omitted. This is a documented compatibility requirement, not a claim that this task observed a remote DeepSeek rejection. Local native OpenAI/Ollama fixtures prove exact raw-field replay through this implementation.
+- `cargo fmt`; `cargo test --locked output_language`; `cargo fmt --check`: PASS, 6/6 focused tests (77 unrelated tests filtered). Foreign thinking followed by a valid Korean final answer succeeds. Later thinking stays hidden; the earlier valid prefix can stream. For each OpenAI/Ollama protocol, foreign thinking followed by one real localhost MCP call and a final answer succeeds, with exactly two model requests, one tool call and byte-equal private reasoning on the second request. No hidden script enters SSE/assistant blocks or ordinary logs. A suppressed-thinking-only terminal response returns an explicit error rather than empty success.
+- No configured provider, process lifecycle, app identity or persisted-history schema changed. Root owns the final full suite/build and configured-model rerun under the new binary.
