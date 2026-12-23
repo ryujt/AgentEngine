@@ -6,9 +6,9 @@
   "exports": "./index.js",
   "files": ["index.js", "anchors.js", "form-mask.js", "style.css", "vendor", "source-manifest.json"],
   "dependencies": {
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.2",
     "marked": "12.0.2",
     "mermaid": "11.17.2",
-    "yaml": "2.8.1"
+    "yaml": "2.8.4"
   }
 }

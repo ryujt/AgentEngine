@@ -1,3 +1,6 @@
+// Apple ld reports that __eh_frame exceeds the 16 MB compact-unwind limit. Only panic unwinding speed is
+// affected, and neither fat LTO nor opt-level="s" is a reasonable way below the limit for this binary.
+#![cfg_attr(target_os = "macos", allow(linker_messages))]
 #![recursion_limit = "256"]
 //! ChatEngine Codex server: the whole Codex agent (app-server, in-process) behind HTTP.
 //! Console contract of qwen-code + full app-server protocol (`/api/rpc`, `/api/events`).

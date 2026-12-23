@@ -20,5 +20,12 @@
     "@playwright/test": "^1.65.0",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.5"
+  },
+  "overrides": {
+    "katex": "0.18.10"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false
   }
 }

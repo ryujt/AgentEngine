@@ -290,6 +290,8 @@ pub fn private_file(path: &Path) -> io::Result<()> {
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
     }
+    #[cfg(not(unix))]
+    let _ = path;
     Ok(())
 }
 
@@ -308,6 +310,8 @@ pub fn atomic_json(path: &Path, value: &impl Serialize) -> io::Result<()> {
         file.write_all(b"\n")?;
         file.sync_all()?;
         fs::rename(&temp, path)?;
+        // Windows cannot open a directory as a file, so only Unix flushes the rename itself.
+        #[cfg(unix)]
         if let Some(parent) = path.parent() {
             fs::File::open(parent)?.sync_all()?;
         }
