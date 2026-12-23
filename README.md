@@ -10,7 +10,29 @@ Qwen Code와 Codex 기반 AI 에이전트 엔진을 하나의 공통 HTTP·SSE A
 
 패키지·컨테이너·환경 변수 이름에는 기존 이름인 `chatengine`과 `CHATENGINE_`을 사용합니다.
 
-## 빠른 시작
+## 설치 스크립트로 실행(Docker 없이)
+
+서버와 콘솔을 빌드하고, 모델 공급자(OpenAI, 로컬 Ollama, Ollama Cloud)와 키·모델을 물어본 뒤 함께 실행합니다. 엔드포인트는 자동으로 정합니다. Rust, Node.js 22 이상, C 컴파일러가 필요합니다. Codex는 첫 빌드에 수십 분이 걸릴 수 있습니다.
+
+macOS·Linux:
+
+```sh
+./install/qwen.sh     # Qwen Code
+./install/codex.sh    # Codex
+```
+
+Windows(PowerShell 5.1 이상, Visual Studio Build Tools의 "C++를 사용한 데스크톱 개발" 필요):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install\qwen.ps1
+powershell -ExecutionPolicy Bypass -File install\codex.ps1
+```
+
+콘솔은 `http://127.0.0.1:4173`에서 열립니다. 서버(3002, 3003)나 콘솔 포트를 이미 사용 중이면 10000을 더한 번호부터 빈 포트를 찾습니다. 설정과 세션은 각 서버 폴더의 `.chatengine/`에, 서버 로그는 `install/.build/`에 저장합니다. 종료하려면 Ctrl+C를 누릅니다.
+
+Windows용 Codex 스크립트는 에이전트가 작업 폴더에 파일을 쓸 수 있도록 `extraConfig`의 `windows.sandbox`를 `unelevated`로 설정합니다. 이미 지정한 값이 있으면 바꾸지 않습니다.
+
+## 빠른 시작(Docker)
 
 Docker Compose 2.30 이상과 Node.js 22 이상이 필요합니다. 두 서버는 서로 독립적이므로 하나만 실행해도 됩니다.
 

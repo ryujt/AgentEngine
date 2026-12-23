@@ -31,7 +31,7 @@ const mark = locateAnchor(doubleClickEvent, element, markdown);
 
 | 항목 | 값 |
 |---|---|
-| 파일 | `vendor/form-spec.js` (`yaml@2.8.1`만 import, 서버와 브라우저 공용) |
+| 파일 | `vendor/form-spec.js` (`yaml@2.8.4`만 import, 서버와 브라우저 공용) |
 | manifest | `{name:"form-spec.js", sha256, origin:"smartmd-chat", sourceDirty:true}` |
 | 원천 | 이 앱. tools.camp에는 아직 없다(`yaml` 의존성 없음, 정적 미리보기 형식 미정). tools.camp 반영과 `{{form.*}}` 결과 비교는 보류 |
 

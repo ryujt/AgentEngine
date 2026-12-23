@@ -9,7 +9,9 @@
 Local changes to the vendored tree:
 
 1. `codex-rs/Cargo.toml` and `codex-rs/Cargo.lock` register the local `chatengine-server` workspace member and its dependencies.
-2. `codex-rs/chatengine-server/`: new crate (this server). No upstream crate is modified.
+2. `codex-rs/chatengine-server/`: new crate (this server).
+3. `codex-rs/core/src/responses_metadata.rs` and `codex-rs/app-server/src/lib.rs`: lint-only edits that silence
+   an unused parameter and a release-only `unused_mut` warning. Drop them if upstream fixes these.
 
 ## Updating
 

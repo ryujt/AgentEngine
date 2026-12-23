@@ -288,6 +288,8 @@ struct StdioClient {
     output: FramedRead<ChildStdout, LinesCodec>,
     stderr: JoinHandle<()>,
     _stderr_bytes: Arc<AtomicU64>,
+    // Only Unix signals the process group by pid.
+    #[cfg_attr(not(unix), allow(dead_code))]
     pid: Option<u32>,
 }
 impl Drop for StdioClient {
