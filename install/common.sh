@@ -204,6 +204,7 @@ build_console() {
   CONSOLE_OUT="$REPO_DIR/install/.build/console-$ENGINE"
   (
     cd "$CONSOLE_DIR"
+    export VITE_DEFAULT_BACKEND="$ENGINE"
     case "$ENGINE" in
       qwen) export VITE_QWEN_API_URL="$SERVER_URL" ;;
       codex) export VITE_CODEX_API_URL="$SERVER_URL" ;;
@@ -316,7 +317,7 @@ main() {
   printf '  서버:   %s\n' "$SERVER_URL"
   printf '  로그:   %s\n' "$SERVER_LOG"
   printf '  모델:   %s (%s, %s)\n' "$MODEL" "$PROVIDER" "$API_URL"
-  printf '\n콘솔의 서버 선택에서 "%s"을(를) 고르세요. 종료하려면 Ctrl+C를 누르세요.\n' "$ENGINE_LABEL"
+  printf '\n콘솔을 열면 %s 서버가 선택되어 있습니다. 종료하려면 Ctrl+C를 누르세요.\n' "$ENGINE_LABEL"
 
   # bash 3.2에는 wait -n이 없어 두 프로세스를 주기적으로 확인한다.
   while kill -0 "$SERVER_PID" 2>/dev/null && kill -0 "$CONSOLE_PID" 2>/dev/null; do sleep 1; done

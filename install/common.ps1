@@ -219,7 +219,7 @@ function Build-Console($ServerUrl, $OutDir) {
   Write-Info '콘솔 빌드'
   Push-Location $ConsoleDir
   try {
-    Invoke-WithEnv @{ "VITE_$($Engine.ToUpper())_API_URL" = $ServerUrl } {
+    Invoke-WithEnv @{ "VITE_$($Engine.ToUpper())_API_URL" = $ServerUrl; VITE_DEFAULT_BACKEND = $Engine } {
       & node node_modules/vite/bin/vite.js build --outDir $OutDir --emptyOutDir --logLevel warn
     }
     Assert-LastExit '콘솔 빌드'
@@ -316,7 +316,7 @@ function Start-Engine {
     Write-Host "  서버:   $serverUrl"
     Write-Host "  로그:   $logBase.err.log"
     Write-Host "  모델:   $($settings.model) ($($settings.provider), $($settings.apiUrl))"
-    Write-Host "`n콘솔의 서버 선택에서 `"$EngineLabel`"을(를) 고르세요. 종료하려면 Ctrl+C를 누르세요."
+    Write-Host "`n콘솔을 열면 $EngineLabel 서버가 선택되어 있습니다. 종료하려면 Ctrl+C를 누르세요."
     while (-not $server.HasExited -and -not $console.HasExited) { Start-Sleep -Seconds 1 }
     # Ctrl+C를 받은 자식이 먼저 끝나 이 줄에 올 수도 있다.
     throw "서버 또는 콘솔이 종료되었습니다. 직접 종료한 것이 아니라면 로그를 확인하세요: $logBase.err.log"

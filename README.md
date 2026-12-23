@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File install\qwen.ps1
 powershell -ExecutionPolicy Bypass -File install\codex.ps1
 ```
 
-콘솔은 `http://127.0.0.1:4173`에서 열립니다. 서버(3002, 3003)나 콘솔 포트를 이미 사용 중이면 10000을 더한 번호부터 빈 포트를 찾습니다. 설정과 세션은 각 서버 폴더의 `.chatengine/`에, 서버 로그는 `install/.build/`에 저장합니다. 종료하려면 Ctrl+C를 누릅니다.
+콘솔은 `http://127.0.0.1:4173`에서 열리고, 실행한 엔진이 처음부터 선택되어 있습니다. 서버(3002, 3003)나 콘솔 포트를 이미 사용 중이면 10000을 더한 번호부터 빈 포트를 찾습니다. 설정과 세션은 각 서버 폴더의 `.chatengine/`에, 서버 로그는 `install/.build/`에 저장합니다. 종료하려면 Ctrl+C를 누릅니다.
 
 Windows용 Codex 스크립트는 에이전트가 작업 폴더에 파일을 쓸 수 있도록 `extraConfig`의 `windows.sandbox`를 `unelevated`로 설정합니다. 이미 지정한 값이 있으면 바꾸지 않습니다.
 
