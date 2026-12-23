@@ -1,12 +1,7 @@
 ﻿# Qwen Code 서버와 콘솔을 Docker 없이 빌드하고 실행한다.
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-$Engine = 'qwen'
-$EngineLabel = 'Qwen Code'
-$EngineDir = Join-Path $RepoDir 'qwen-code'
-$EngineBin = [IO.Path]::GetFullPath((Join-Path $EngineDir "target/release/chatengine-rust$ExeSuffix"))
-$DefaultPort = 3002
-$DefaultOpenAIModel = 'gpt-4.1-mini'
+Select-Engine 'qwen'
 
 function Build-Server {
   Push-Location $EngineDir

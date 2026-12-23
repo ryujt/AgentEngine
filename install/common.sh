@@ -1,23 +1,47 @@
 # codex.sh와 qwen.sh가 함께 쓰는 함수 모음. 직접 실행하지 않는다.
 # macOS 기본 bash 3.2에서도 동작해야 한다.
 #
-# 호출하는 스크립트가 정하는 값:
-#   ENGINE         콘솔의 서버 식별자(qwen | codex)
-#   ENGINE_LABEL   화면에 표시할 이름
-#   ENGINE_DIR     서버 폴더(설정·작업 공간의 기준)
-#   ENGINE_BIN     빌드된 실행 파일의 절대 경로
-#   DEFAULT_PORT   서버 기본 포트
-#   DEFAULT_OPENAI_MODEL
-#   build_server   서버를 빌드하는 함수
+# codex.sh와 qwen.sh는 select_engine으로 엔진을 고르고 build_server를 정의한 뒤 main을 부른다.
+# run.sh와 stop.sh는 엔진마다 run_engine, stop_engine을 부른다.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONSOLE_DIR="$REPO_DIR/console"
+BUILD_DIR="$REPO_DIR/install/.build"
 OPENAI_URL="https://api.openai.com/v1"
 OLLAMA_LOCAL_URL="http://127.0.0.1:11434"
 OLLAMA_CLOUD_URL="https://ollama.com"
 
 SERVER_PID=""
 CONSOLE_PID=""
+# run.sh는 nohup으로 바꿔 터미널을 닫아도 계속 실행되게 한다.
+LAUNCHER=env
+
+# 엔진별 값을 정한다.
+select_engine() {
+  ENGINE="$1"
+  case "$ENGINE" in
+    qwen)
+      ENGINE_LABEL="Qwen Code"
+      ENGINE_DIR="$REPO_DIR/qwen-code"
+      ENGINE_BIN="$ENGINE_DIR/target/release/chatengine-rust"
+      DEFAULT_PORT=3002
+      DEFAULT_OPENAI_MODEL=gpt-4.1-mini
+      ;;
+    codex)
+      ENGINE_LABEL="Codex"
+      ENGINE_DIR="$REPO_DIR/codex"
+      ENGINE_BIN="$ENGINE_DIR/codex-rs/target/release/chatengine-codex"
+      DEFAULT_PORT=3003
+      DEFAULT_OPENAI_MODEL=gpt-5
+      ;;
+    *) die "엔진은 codex 또는 qwen이어야 합니다: $ENGINE" ;;
+  esac
+  DATA_DIR="${CHATENGINE_DATA_DIR:-$ENGINE_DIR/.chatengine}"
+  # 두 엔진의 콘솔을 동시에 띄워도 서로 덮어쓰지 않도록 출력 폴더를 나눈다.
+  CONSOLE_OUT="$BUILD_DIR/console-$ENGINE"
+  SERVER_LOG="$BUILD_DIR/$ENGINE-server.log"
+  CONSOLE_LOG="$BUILD_DIR/$ENGINE-console.log"
+}
 
 info() { printf '\n\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m주의:\033[0m %s\n' "$*" >&2; }
@@ -44,6 +68,19 @@ ask_secret() {
   printf -v "$1" '%s' "$_input"
 }
 
+# 이 저장소에서 실행한 서버와 콘솔을 찾는다. 터미널에서 직접 켠 것도 포함한다.
+server_pids() {
+  ps xww -o pid=,command= | NEEDLE="$ENGINE_BIN" awk '
+    { pid = $1; sub(/^ *[0-9]+ +/, "") }
+    $0 == ENVIRON["NEEDLE"] { print pid }'
+}
+
+console_pids() {
+  ps xww -o pid=,command= | NEEDLE="--outDir $CONSOLE_OUT" awk '
+    { at = index($0, ENVIRON["NEEDLE"]) }
+    at && index($0, "vite.js preview ") && at + length(ENVIRON["NEEDLE"]) == length($0) + 1 { print $1 }'
+}
+
 check_requirements() {
   command -v cargo >/dev/null || die "Rust가 필요합니다. https://rustup.rs 에서 설치하세요."
   command -v cc >/dev/null || die "C 컴파일러가 필요합니다. macOS에서는 xcode-select --install을 실행하세요."
@@ -52,8 +89,8 @@ check_requirements() {
   node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' ||
     die "Node.js 22 이상이 필요합니다. 현재 버전: $(node -v)"
   # 같은 데이터 폴더를 두 서버가 함께 쓰지 않게 한다.
-  if pgrep -f "^$ENGINE_BIN" >/dev/null; then
-    die "$ENGINE_LABEL 서버가 이미 실행 중입니다. 실행한 터미널에서 Ctrl+C로 종료하세요."
+  if [ -n "$(server_pids)" ]; then
+    die "$ENGINE_LABEL 서버가 이미 실행 중입니다. install/stop.sh $ENGINE 로 종료하세요."
   fi
 }
 
@@ -200,8 +237,6 @@ free_port() {
 
 build_console() {
   info "콘솔 빌드"
-  # 두 엔진의 콘솔을 동시에 띄워도 서로 덮어쓰지 않도록 출력 폴더를 나눈다.
-  CONSOLE_OUT="$REPO_DIR/install/.build/console-$ENGINE"
   (
     cd "$CONSOLE_DIR"
     export VITE_DEFAULT_BACKEND="$ENGINE"
@@ -211,13 +246,15 @@ build_console() {
     esac
     node node_modules/vite/bin/vite.js build --outDir "$CONSOLE_OUT" --emptyOutDir --logLevel warn
   )
+  # 서버 주소는 빌드할 때 콘솔에 들어가므로, run.sh가 다시 빌드할지 판단하도록 남긴다.
+  printf '%s\n' "$SERVER_URL" >"$CONSOLE_OUT.url"
 }
 
 # 셸이나 .env의 공급자 값이 섞이지 않게 비우고 시작한 뒤, 선택한 값을 설정 API로 저장한다.
 start_server() {
   info "$ENGINE_LABEL 서버 시작"
   # 터미널 출력이 멈춰도 서버가 함께 멈추지 않도록 로그는 파일에 쓴다.
-  env -u LLM_PROVIDER -u MODEL \
+  "$LAUNCHER" env -u LLM_PROVIDER -u MODEL \
     -u OPENAI_API_KEY -u OPENAI_MODEL -u OPENAI_BASE_URL \
     -u OLLAMA_API_KEY -u OLLAMA_MODEL -u OLLAMA_ENDPOINT \
     -u CHATENGINE_PROVIDER_API_KEY -u CHATENGINE_MODEL -u CHATENGINE_API_URL \
@@ -229,14 +266,14 @@ start_server() {
     CHATENGINE_CORS_ORIGIN="$CONSOLE_URL" \
     "$ENGINE_BIN" >"$SERVER_LOG" 2>&1 &
   SERVER_PID=$!
-  wait_for "$SERVER_URL/api/health" "$SERVER_PID" "$ENGINE_LABEL 서버"
+  wait_for "$SERVER_URL/api/health" "$SERVER_PID" "$ENGINE_LABEL 서버" "$SERVER_LOG"
 }
 
 wait_for() {
   local tries=0
   until curl -fsS --max-time 2 -o /dev/null "$1" 2>/dev/null; do
     kill -0 "$2" 2>/dev/null || {
-      [ "$2" != "$SERVER_PID" ] || tail -n 20 "$SERVER_LOG" >&2
+      tail -n 20 "$4" >&2
       die "$3 시작에 실패했습니다. 위 메시지를 확인하세요."
     }
     tries=$((tries + 1))
@@ -270,11 +307,11 @@ start_console() {
   info "콘솔 시작"
   (
     cd "$CONSOLE_DIR"
-    exec node node_modules/vite/bin/vite.js preview \
+    exec "$LAUNCHER" node node_modules/vite/bin/vite.js preview \
       --host 127.0.0.1 --port "$CONSOLE_PORT" --strictPort --outDir "$CONSOLE_OUT"
-  ) &
+  ) >"$CONSOLE_LOG" 2>&1 &
   CONSOLE_PID=$!
-  wait_for "$CONSOLE_URL" "$CONSOLE_PID" "콘솔"
+  wait_for "$CONSOLE_URL" "$CONSOLE_PID" "콘솔" "$CONSOLE_LOG"
 }
 
 cleanup() {
@@ -289,8 +326,78 @@ cleanup() {
   exit "$status"
 }
 
+trap_cleanup() {
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM HUP
+}
+
+choose_ports() {
+  free_port SERVER_PORT "$DEFAULT_PORT" "서버"
+  free_port CONSOLE_PORT 4173 "콘솔"
+  SERVER_URL="http://127.0.0.1:$SERVER_PORT"
+  CONSOLE_URL="http://127.0.0.1:$CONSOLE_PORT"
+}
+
+print_status() {
+  info "$ENGINE_LABEL 실행 중"
+  printf '  콘솔:   %s\n' "$CONSOLE_URL"
+  printf '  서버:   %s\n' "$SERVER_URL"
+  printf '  로그:   %s\n' "$SERVER_LOG"
+  printf '  모델:   %s (%s, %s)\n' "$MODEL" "$PROVIDER" "$API_URL"
+}
+
+# codex.sh나 qwen.sh로 빌드와 설정을 마쳤는지 확인한다.
+engine_ready() { [ -x "$ENGINE_BIN" ] && [ -f "$DATA_DIR/settings.json" ]; }
+
+# 빌드한 서버와 콘솔을 저장된 설정으로 백그라운드에서 실행한다.
+run_engine() {
+  engine_ready || die "$ENGINE_LABEL 설치가 끝나지 않았습니다. 먼저 install/$ENGINE.sh를 실행하세요."
+  if [ -n "$(server_pids)" ] && [ -n "$(console_pids)" ]; then
+    info "$ENGINE_LABEL 서버와 콘솔이 이미 실행 중입니다."
+    return
+  fi
+  # 한쪽만 남아 있으면 정리하고 함께 다시 시작한다.
+  stop_engine >/dev/null
+  mkdir -p "$BUILD_DIR"
+  choose_ports
+  if [ ! -f "$CONSOLE_OUT/index.html" ] || [ "$(cat "$CONSOLE_OUT.url" 2>/dev/null)" != "$SERVER_URL" ]; then
+    build_console
+  fi
+  LAUNCHER=nohup
+  trap_cleanup
+  start_server
+  start_console
+  # 여기부터는 스크립트가 끝나도 계속 실행한다.
+  trap - EXIT INT TERM HUP
+  SERVER_PID=""
+  CONSOLE_PID=""
+  PROVIDER="$(saved_setting provider)"
+  API_URL="$(saved_setting apiUrl)"
+  MODEL="$(saved_setting model)"
+  print_status
+  printf '\n종료하려면 install/stop.sh %s 를 실행하세요.\n' "$ENGINE"
+}
+
+# 실행 중이 아니면 아무것도 하지 않는다.
+stop_engine() {
+  local pids tries=0
+  pids="$(console_pids; server_pids)"
+  [ -n "$pids" ] || return 0
+  kill $pids 2>/dev/null || true
+  # 서버가 진행 중인 요청을 정리할 시간을 준 뒤에도 남아 있으면 강제로 끝낸다.
+  while [ -n "$(console_pids; server_pids)" ]; do
+    tries=$((tries + 1))
+    if [ "$tries" -gt 30 ]; then
+      kill -9 $(console_pids; server_pids) 2>/dev/null || true
+      break
+    fi
+    sleep 0.5
+  done
+  info "$ENGINE_LABEL 서버와 콘솔을 종료했습니다."
+}
+
 main() {
-  DATA_DIR="${CHATENGINE_DATA_DIR:-$ENGINE_DIR/.chatengine}"
   check_requirements
 
   info "$ENGINE_LABEL 서버 빌드"
@@ -298,28 +405,19 @@ main() {
   install_console_deps
 
   choose_provider
-  free_port SERVER_PORT "$DEFAULT_PORT" "서버"
-  free_port CONSOLE_PORT 4173 "콘솔"
-  SERVER_URL="http://127.0.0.1:$SERVER_PORT"
-  CONSOLE_URL="http://127.0.0.1:$CONSOLE_PORT"
+  choose_ports
+  mkdir -p "$BUILD_DIR"
   build_console
-  SERVER_LOG="$REPO_DIR/install/.build/$ENGINE-server.log"
 
-  trap cleanup EXIT
-  trap 'exit 130' INT
-  trap 'exit 143' TERM HUP
+  trap_cleanup
   start_server
   save_settings
   start_console
 
-  info "실행 중"
-  printf '  콘솔:   %s\n' "$CONSOLE_URL"
-  printf '  서버:   %s\n' "$SERVER_URL"
-  printf '  로그:   %s\n' "$SERVER_LOG"
-  printf '  모델:   %s (%s, %s)\n' "$MODEL" "$PROVIDER" "$API_URL"
+  print_status
   printf '\n콘솔을 열면 %s 서버가 선택되어 있습니다. 종료하려면 Ctrl+C를 누르세요.\n' "$ENGINE_LABEL"
 
   # bash 3.2에는 wait -n이 없어 두 프로세스를 주기적으로 확인한다.
   while kill -0 "$SERVER_PID" 2>/dev/null && kill -0 "$CONSOLE_PID" 2>/dev/null; do sleep 1; done
-  die "서버 또는 콘솔이 예기치 않게 종료되었습니다. 서버 로그: $SERVER_LOG"
+  die "서버 또는 콘솔이 종료되었습니다. 직접 종료한 것이 아니라면 로그를 확인하세요: $SERVER_LOG"
 }

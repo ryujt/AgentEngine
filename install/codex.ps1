@@ -1,12 +1,7 @@
 ﻿# Codex 서버와 콘솔을 Docker 없이 빌드하고 실행한다.
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-$Engine = 'codex'
-$EngineLabel = 'Codex'
-$EngineDir = Join-Path $RepoDir 'codex'
-$EngineBin = [IO.Path]::GetFullPath((Join-Path $EngineDir "codex-rs/target/release/chatengine-codex$ExeSuffix"))
-$DefaultPort = 3003
-$DefaultOpenAIModel = 'gpt-5'
+Select-Engine 'codex'
 
 function Build-Server {
   Write-Host '처음에는 Codex 전체를 컴파일하므로 수십 분이 걸릴 수 있습니다.'
