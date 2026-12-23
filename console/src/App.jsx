@@ -41,7 +41,7 @@ import {
   BACKENDS,
   DEFAULT_BACKEND,
   backendLabel as labelOf,
-  migrateBackend,
+  initialBackend,
 } from "./lib/backends.js";
 const MODES = {
   default: "기본",
@@ -728,7 +728,7 @@ const SUGGESTIONS = [
 
 export default function App() {
   const [backend, setBackendState] = useState(() => {
-    return migrateBackend(localValue("chatengine.backend", DEFAULT_BACKEND));
+    return initialBackend(localValue("chatengine.backend", DEFAULT_BACKEND));
   });
   const [customUrl, setCustomUrl] = useState(() =>
     localValue("chatengine.customUrl", BACKENDS[DEFAULT_BACKEND].url),

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-`http://127.0.0.1:5173`을 열고 실행 중인 서버를 선택하세요. 기본 서버는 Qwen Code `http://localhost:3002`(`qwen-code/`, 컨테이너 `chatengine-rust`)와 Codex `http://localhost:3003`(`codex/`, 컨테이너 `chatengine-codex`)입니다. 호스트 포트를 변경한 경우 개발 서버나 빌드를 시작할 때 `VITE_QWEN_API_URL`, `VITE_CODEX_API_URL`로 해당 API 기본 주소를 지정할 수 있습니다. 각 서버는 해당 폴더에서 `docker compose up -d --build --wait`로 실행합니다. 이전 버전에서 저장한 `node`/`rust` 선택값은 Qwen Code로 이행합니다. 엔진 설정에서 사용자 지정 서버 주소와 선택적인 서버 Bearer 토큰을 적용할 수 있습니다. API 서버의 CORS 허용 출처에 콘솔 주소가 포함되어야 합니다.
+`http://127.0.0.1:5173`을 열고 실행 중인 서버를 선택하세요. 기본 서버는 Qwen Code `http://localhost:3002`(`qwen-code/`, 컨테이너 `chatengine-rust`)와 Codex `http://localhost:3003`(`codex/`, 컨테이너 `chatengine-codex`)입니다. 호스트 포트를 변경한 경우 개발 서버나 빌드를 시작할 때 `VITE_QWEN_API_URL`, `VITE_CODEX_API_URL`로 해당 API 기본 주소를 지정할 수 있습니다. `VITE_DEFAULT_BACKEND`(`qwen` 또는 `codex`)를 지정하면 브라우저에 저장된 선택과 관계없이 그 서버를 선택한 상태로 열립니다. 각 서버는 해당 폴더에서 `docker compose up -d --build --wait`로 실행합니다. 이전 버전에서 저장한 `node`/`rust` 선택값은 Qwen Code로 이행합니다. 엔진 설정에서 사용자 지정 서버 주소와 선택적인 서버 Bearer 토큰을 적용할 수 있습니다. API 서버의 CORS 허용 출처에 콘솔 주소가 포함되어야 합니다.
 
 ```sh
 npm run build

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BACKENDS, backendLabel, migrateBackend } from "./backends.js";
+import {
+  BACKENDS,
+  backendLabel,
+  initialBackend,
+  migrateBackend,
+} from "./backends.js";
 
 test("offers Qwen Code on 3002 and Codex on 3003", () => {
   assert.equal(BACKENDS.qwen.url, "http://localhost:3002");
@@ -15,4 +20,11 @@ test("migrates removed or unknown stored backends to the default", () => {
     assert.equal(migrateBackend(saved), "qwen");
   for (const saved of ["qwen", "codex", "custom"])
     assert.equal(migrateBackend(saved), saved);
+});
+
+test("the engine started by an install script wins over the stored backend", () => {
+  assert.equal(initialBackend("qwen", "codex"), "codex");
+  assert.equal(initialBackend("custom", "qwen"), "qwen");
+  for (const launched of [undefined, "", "bogus", "toString"])
+    assert.equal(initialBackend("codex", launched), "codex");
 });

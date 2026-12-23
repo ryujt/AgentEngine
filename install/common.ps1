@@ -1,15 +1,9 @@
 ﻿# codex.ps1과 qwen.ps1이 함께 쓰는 함수 모음. 직접 실행하지 않는다.
 # Windows PowerShell 5.1에서도 한글을 올바로 읽도록 UTF-8 BOM으로 저장한다.
 #
-# 호출하는 스크립트가 정하는 값:
-#   $Engine              콘솔의 서버 식별자(qwen | codex)
-#   $EngineLabel         화면에 표시할 이름
-#   $EngineDir           서버 폴더(설정·작업 공간의 기준)
-#   $EngineBin           빌드된 실행 파일의 절대 경로
-#   $DefaultPort         서버 기본 포트
-#   $DefaultOpenAIModel
-#   Build-Server         서버를 빌드하는 함수
-#   Get-ExtraSettings    공급자 설정과 함께 저장할 값을 돌려주는 함수
+# codex.ps1과 qwen.ps1은 Select-Engine으로 엔진을 고르고, 서버를 빌드하는 Build-Server와
+# 공급자 설정과 함께 저장할 값을 돌려주는 Get-ExtraSettings를 정의한 뒤 Start-Engine을 부른다.
+# run.ps1과 stop.ps1은 엔진마다 Start-InstalledEngine, Stop-Engine을 부른다.
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -22,6 +16,32 @@ $ExeSuffix = if ($OnWindows) { '.exe' } else { '' }
 $OpenAIUrl = 'https://api.openai.com/v1'
 $OllamaLocalUrl = 'http://127.0.0.1:11434'
 $OllamaCloudUrl = 'https://ollama.com'
+
+# 엔진별 값을 정한다.
+function Select-Engine($Name) {
+  switch ($Name) {
+    'qwen' {
+      $label = 'Qwen Code'; $dir = 'qwen-code'; $bin = 'target/release/chatengine-rust'
+      $port = 3002; $model = 'gpt-4.1-mini'
+    }
+    'codex' {
+      $label = 'Codex'; $dir = 'codex'; $bin = 'codex-rs/target/release/chatengine-codex'
+      $port = 3003; $model = 'gpt-5'
+    }
+    default { throw "엔진은 codex 또는 qwen이어야 합니다: $Name" }
+  }
+  $script:Engine = $Name.ToLower()
+  $script:EngineLabel = $label
+  $script:EngineDir = Join-Path $RepoDir $dir
+  $script:EngineBin = [IO.Path]::GetFullPath((Join-Path $EngineDir "$bin$ExeSuffix"))
+  $script:DefaultPort = $port
+  $script:DefaultOpenAIModel = $model
+  $script:DataDir = if ($env:CHATENGINE_DATA_DIR) { $env:CHATENGINE_DATA_DIR } else { Join-Path $EngineDir '.chatengine' }
+  # 두 엔진의 콘솔을 동시에 띄워도 서로 덮어쓰지 않도록 출력 폴더를 나눈다.
+  $script:ConsoleOut = Join-Path $BuildDir "console-$Engine"
+  $script:ServerLog = Join-Path $BuildDir "$Engine-server"
+  $script:ConsoleLog = Join-Path $BuildDir "$Engine-console"
+}
 
 function Write-Info($Text) { Write-Host "`n==> $Text" -ForegroundColor Blue }
 function Write-Caution($Text) { Write-Host "주의: $Text" -ForegroundColor Yellow }
@@ -41,6 +61,26 @@ function Read-Value($Question, $Default) {
 function Read-Secret($Question) {
   $secure = Read-Host $Question -AsSecureString
   (New-Object System.Net.NetworkCredential('', $secure)).Password.Trim()
+}
+
+# 이 저장소에서 실행한 서버와 콘솔을 찾는다. 다른 창에서 직접 켠 것도 포함한다.
+function Get-ServerProcess {
+  $name = [IO.Path]::GetFileNameWithoutExtension($EngineBin)
+  @(Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $EngineBin })
+}
+
+function Get-ConsoleProcess {
+  # Windows PowerShell 5.1의 Get-Process에는 명령줄이 없어 CIM으로 찾는다.
+  $found = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object {
+    $line = "$($_.CommandLine)".TrimEnd().TrimEnd('"')
+    $line.Contains('vite.js preview ') -and $line.EndsWith($ConsoleOut, [StringComparison]::OrdinalIgnoreCase)
+  }
+  @($found | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue })
+}
+
+# Unix의 PowerShell은 백그라운드 프로세스의 출력을 이어 주지 못해 run.ps1을 쓸 수 없다.
+function Assert-Windows($Alternative) {
+  if (-not $OnWindows) { throw "Windows 전용 스크립트입니다. install/$Alternative 를 사용하세요." }
 }
 
 function Test-Requirements {
@@ -65,9 +105,8 @@ function Test-Requirements {
     }
   }
   # 같은 데이터 폴더를 두 서버가 함께 쓰지 않게 하고, 실행 중인 exe를 덮어쓰다 실패하지 않게 한다.
-  $name = [IO.Path]::GetFileNameWithoutExtension($EngineBin)
-  if (Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $EngineBin }) {
-    throw "$EngineLabel 서버가 이미 실행 중입니다. 실행한 창에서 Ctrl+C로 종료하세요."
+  if (@(Get-ServerProcess).Count -gt 0) {
+    throw "$EngineLabel 서버가 이미 실행 중입니다. install\stop.ps1 $Engine 으로 종료하세요."
   }
 }
 
@@ -215,19 +254,27 @@ function Invoke-WithEnv($Values, $Action) {
   }
 }
 
-function Build-Console($ServerUrl, $OutDir) {
+function Build-Console($ServerUrl) {
   Write-Info '콘솔 빌드'
   Push-Location $ConsoleDir
   try {
-    Invoke-WithEnv @{ "VITE_$($Engine.ToUpper())_API_URL" = $ServerUrl } {
-      & node node_modules/vite/bin/vite.js build --outDir $OutDir --emptyOutDir --logLevel warn
+    Invoke-WithEnv @{ "VITE_$($Engine.ToUpper())_API_URL" = $ServerUrl; VITE_DEFAULT_BACKEND = $Engine } {
+      & node node_modules/vite/bin/vite.js build --outDir $ConsoleOut --emptyOutDir --logLevel warn
     }
     Assert-LastExit '콘솔 빌드'
+    # 서버 주소는 빌드할 때 콘솔에 들어가므로, run.ps1이 다시 빌드할지 판단하도록 남긴다.
+    Set-Content "$ConsoleOut.url" $ServerUrl
   } finally { Pop-Location }
 }
 
+# 백그라운드에서는 숨긴 창을 따로 만들어 이 창을 닫아도 계속 실행되게 한다.
+function Get-WindowOption($Background) {
+  if (-not $Background) { return @{ NoNewWindow = $true } }
+  @{ WindowStyle = 'Hidden' }
+}
+
 # 셸이나 .env의 공급자 값이 섞이지 않게 비우고 시작한 뒤, 선택한 값을 설정 API로 저장한다.
-function Start-Server($Port, $ConsoleUrl, $LogBase) {
+function Start-Server($Port, $ConsoleUrl, $Background) {
   Write-Info "$EngineLabel 서버 시작"
   $values = @{
     HOST = '127.0.0.1'
@@ -242,22 +289,28 @@ function Start-Server($Port, $ConsoleUrl, $LogBase) {
     'CHATENGINE_MODEL', 'CHATENGINE_API_URL', 'CHATENGINE_API_TOKEN', 'CODEX_API_KEY') {
     $values[$name] = $null
   }
+  $window = Get-WindowOption $Background
   Invoke-WithEnv $values {
-    Start-Process $EngineBin -WorkingDirectory $EngineDir -NoNewWindow -PassThru `
-      -RedirectStandardOutput "$LogBase.out.log" -RedirectStandardError "$LogBase.err.log"
+    Start-Process $EngineBin -WorkingDirectory $EngineDir -PassThru @window `
+      -RedirectStandardOutput "$ServerLog.out.log" -RedirectStandardError "$ServerLog.err.log"
   }
 }
 
-function Start-Console($Port, $OutDir) {
+function Start-Console($Port, $Background) {
   Write-Info '콘솔 시작'
-  $arguments = "node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port $Port --strictPort --outDir `"$OutDir`""
+  $arguments = "node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port $Port --strictPort --outDir `"$ConsoleOut`""
+  $window = Get-WindowOption $Background
   Start-Process (Get-Command node -CommandType Application | Select-Object -First 1).Source `
-    -ArgumentList $arguments -WorkingDirectory $ConsoleDir -NoNewWindow -PassThru
+    -ArgumentList $arguments -WorkingDirectory $ConsoleDir -PassThru @window `
+    -RedirectStandardOutput "$ConsoleLog.out.log" -RedirectStandardError "$ConsoleLog.err.log"
 }
 
-function Wait-Ready($Url, $Process, $Name) {
+function Wait-Ready($Url, $Process, $Name, $LogBase) {
   for ($i = 0; $i -lt 120; $i++) {
-    if ($Process.HasExited) { throw "$Name 시작에 실패했습니다." }
+    if ($Process.HasExited) {
+      Get-Content "$LogBase.out.log", "$LogBase.err.log" -Tail 20 -Encoding UTF8 -ErrorAction SilentlyContinue | Write-Host
+      throw "$Name 시작에 실패했습니다."
+    }
     try { $null = Invoke-WebRequest $Url -TimeoutSec 2 -UseBasicParsing; return } catch { Start-Sleep -Milliseconds 500 }
   }
   throw "$Name 응답이 60초 안에 오지 않았습니다."
@@ -279,11 +332,68 @@ function Stop-Child($Process) {
   }
 }
 
-function Start-Engine {
-  $script:DataDir = if ($env:CHATENGINE_DATA_DIR) { $env:CHATENGINE_DATA_DIR } else { Join-Path $EngineDir '.chatengine' }
+function Write-Status($ServerUrl, $ConsoleUrl, $Settings) {
+  Write-Info "$EngineLabel 실행 중"
+  Write-Host "  콘솔:   $ConsoleUrl"
+  Write-Host "  서버:   $ServerUrl"
+  Write-Host "  로그:   $ServerLog.err.log"
+  Write-Host "  모델:   $($Settings.model) ($($Settings.provider), $($Settings.apiUrl))"
+}
+
+# codex.ps1이나 qwen.ps1로 빌드와 설정을 마쳤는지 확인한다.
+function Test-EngineReady {
+  (Test-Path $EngineBin) -and (Test-Path (Join-Path $DataDir 'settings.json'))
+}
+
+# 빌드한 서버와 콘솔을 저장된 설정으로 백그라운드에서 실행한다.
+function Start-InstalledEngine {
+  if (-not (Test-EngineReady)) {
+    throw "$EngineLabel 설치가 끝나지 않았습니다. 먼저 install\$Engine.ps1을 실행하세요."
+  }
+  if (@(Get-ServerProcess).Count -gt 0 -and @(Get-ConsoleProcess).Count -gt 0) {
+    Write-Info "$EngineLabel 서버와 콘솔이 이미 실행 중입니다."
+    return
+  }
+  # 한쪽만 남아 있으면 정리하고 함께 다시 시작한다.
+  $null = Stop-Engine
   $null = New-Item $BuildDir -ItemType Directory -Force
-  $logBase = Join-Path $BuildDir "$Engine-server"
-  $consoleOut = Join-Path $BuildDir "console-$Engine"
+  $serverPort = Get-FreePort $DefaultPort '서버'
+  $consolePort = Get-FreePort 4173 '콘솔'
+  $serverUrl = "http://127.0.0.1:$serverPort"
+  $consoleUrl = "http://127.0.0.1:$consolePort"
+  $builtFor = if (Test-Path "$ConsoleOut.url") { (Get-Content "$ConsoleOut.url" -Raw).Trim() }
+  if (-not (Test-Path (Join-Path $ConsoleOut 'index.html')) -or $builtFor -ne $serverUrl) {
+    Build-Console $serverUrl
+  }
+
+  $server = $null
+  $console = $null
+  $started = $false
+  try {
+    $server = Start-Server $serverPort $consoleUrl $true
+    Wait-Ready "$serverUrl/api/health" $server "$EngineLabel 서버" $ServerLog
+    $console = Start-Console $consolePort $true
+    Wait-Ready $consoleUrl $console '콘솔' $ConsoleLog
+    $started = $true
+  } finally {
+    if (-not $started) { $null = Stop-Engine }
+  }
+  Write-Status $serverUrl $consoleUrl (Get-SavedSettings)
+  Write-Host "`n종료하려면 install\stop.ps1 $Engine 을 실행하세요."
+}
+
+# 종료한 것이 있으면 $true를 돌려준다.
+function Stop-Engine {
+  $processes = @(Get-ConsoleProcess) + @(Get-ServerProcess)
+  if ($processes.Count -eq 0) { return $false }
+  # Windows에는 숨긴 창의 프로세스에 종료를 부탁할 방법이 없어 바로 끝낸다.
+  $processes | Stop-Process -Force -ErrorAction SilentlyContinue
+  foreach ($process in $processes) { $null = $process.WaitForExit(5000) }
+  $true
+}
+
+function Start-Engine {
+  $null = New-Item $BuildDir -ItemType Directory -Force
   $server = $null
   $console = $null
   try {
@@ -300,26 +410,19 @@ function Start-Engine {
     $consolePort = Get-FreePort 4173 '콘솔'
     $serverUrl = "http://127.0.0.1:$serverPort"
     $consoleUrl = "http://127.0.0.1:$consolePort"
-    Build-Console $serverUrl $consoleOut
+    Build-Console $serverUrl
 
-    $server = Start-Server $serverPort $consoleUrl $logBase
-    try { Wait-Ready "$serverUrl/api/health" $server "$EngineLabel 서버" } catch {
-      Get-Content "$logBase.out.log", "$logBase.err.log" -Tail 20 -Encoding UTF8 -ErrorAction SilentlyContinue | Write-Host
-      throw
-    }
+    $server = Start-Server $serverPort $consoleUrl $false
+    Wait-Ready "$serverUrl/api/health" $server "$EngineLabel 서버" $ServerLog
     Save-Settings $serverUrl $settings
-    $console = Start-Console $consolePort $consoleOut
-    Wait-Ready $consoleUrl $console '콘솔'
+    $console = Start-Console $consolePort $false
+    Wait-Ready $consoleUrl $console '콘솔' $ConsoleLog
 
-    Write-Info '실행 중'
-    Write-Host "  콘솔:   $consoleUrl"
-    Write-Host "  서버:   $serverUrl"
-    Write-Host "  로그:   $logBase.err.log"
-    Write-Host "  모델:   $($settings.model) ($($settings.provider), $($settings.apiUrl))"
-    Write-Host "`n콘솔의 서버 선택에서 `"$EngineLabel`"을(를) 고르세요. 종료하려면 Ctrl+C를 누르세요."
+    Write-Status $serverUrl $consoleUrl $settings
+    Write-Host "`n콘솔을 열면 $EngineLabel 서버가 선택되어 있습니다. 종료하려면 Ctrl+C를 누르세요."
     while (-not $server.HasExited -and -not $console.HasExited) { Start-Sleep -Seconds 1 }
     # Ctrl+C를 받은 자식이 먼저 끝나 이 줄에 올 수도 있다.
-    throw "서버 또는 콘솔이 종료되었습니다. 직접 종료한 것이 아니라면 로그를 확인하세요: $logBase.err.log"
+    throw "서버 또는 콘솔이 종료되었습니다. 직접 종료한 것이 아니라면 로그를 확인하세요: $ServerLog.err.log"
   } catch {
     Write-Host "오류: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

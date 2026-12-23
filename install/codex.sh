@@ -3,12 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-ENGINE=codex
-ENGINE_LABEL="Codex"
-ENGINE_DIR="$REPO_DIR/codex"
-ENGINE_BIN="$ENGINE_DIR/codex-rs/target/release/chatengine-codex"
-DEFAULT_PORT=3003
-DEFAULT_OPENAI_MODEL=gpt-5
+select_engine codex
 
 build_server() {
   echo "처음에는 Codex 전체를 컴파일하므로 수십 분이 걸릴 수 있습니다."

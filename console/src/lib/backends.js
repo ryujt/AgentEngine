@@ -22,6 +22,17 @@ export function migrateBackend(saved) {
   return DEFAULT_BACKEND;
 }
 
+// Install scripts build the console for the engine they start. That engine opens first,
+// even when this browser remembers another server from an earlier run.
+export function initialBackend(
+  saved,
+  launched = import.meta.env?.VITE_DEFAULT_BACKEND,
+) {
+  return launched && Object.hasOwn(BACKENDS, launched)
+    ? launched
+    : migrateBackend(saved);
+}
+
 export function backendLabel(backend) {
   return BACKENDS[backend]?.label ?? "Custom API";
 }
