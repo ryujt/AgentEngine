@@ -8,10 +8,37 @@ function Build-Server {
   # rust-toolchain.toml이 적용되도록 codex-rs 안에서 실행한다.
   $source = Join-Path $EngineDir 'codex-rs'
   Push-Location $source
+  $originalHome = $env:CARGO_HOME
+  $drive = $null
   try {
+    # rusty_v8 하위 모듈의 긴 경로가 Windows의 libgit2 제한을 넘지 않도록 한다.
+    if ($OnWindows) {
+      $cache = if ($originalHome) { $originalHome } else { Join-Path $HOME '.cargo' }
+      $cache = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($cache)
+      if ($cache.Length -gt 3 -and $cache -match '^[A-Za-z]:\\') {
+        [void][IO.Directory]::CreateDirectory($cache)
+        foreach ($letter in 90..68) {
+          $candidate = "$([char]$letter):"
+          if ([IO.Directory]::GetLogicalDrives() -contains "$candidate\") { continue }
+          & subst.exe $candidate $cache | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            $drive = $candidate
+            $env:CARGO_HOME = "$drive\"
+            break
+          }
+        }
+        if (-not $drive) { Write-Caution '임시 드라이브를 만들 수 없어 기존 Cargo 경로를 사용합니다.' }
+      }
+    }
     & cargo build --release --locked -p chatengine-server --bin chatengine-codex --target-dir (Join-Path $source 'target')
     Assert-LastExit '서버 빌드'
-  } finally { Pop-Location }
+  } finally {
+    Pop-Location
+    if ($drive) {
+      $env:CARGO_HOME = $originalHome
+      & subst.exe $drive /d
+    }
+  }
 }
 
 # Windows에서 샌드박스 방식을 정하지 않으면 Codex가 작업 폴더를 읽기 전용으로 낮춘다.
