@@ -866,6 +866,23 @@ button svg {
   color: #a5adba;
   margin-left: 4px;
 }
+.process-toggle > span {
+  flex-shrink: 0;
+}
+.process-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9px;
+  color: #94a0b3;
+}
+.process-elapsed {
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  color: #6e8fce;
+}
 .process-content {
   border-top: 1px solid #edf0f5;
   padding: 12px 14px 8px;
@@ -986,6 +1003,14 @@ button svg {
   overflow: auto;
   color: #6c7b92;
   tab-size: 2;
+}
+.tool-detail pre.live,
+.thinking pre.live {
+  max-height: 220px;
+}
+.timeline-item summary > svg,
+.timeline-item summary > span {
+  flex-shrink: 0;
 }
 .waiting-event {
   font-size: 10px;

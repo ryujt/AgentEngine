@@ -35,7 +35,12 @@ import {
   Zap,
 } from "lucide-react";
 import { apiFetch, consumeEventStream, normalizeBaseUrl } from "./lib/api.js";
-import { applyEnvelope, createAssistant } from "./lib/chat.js";
+import {
+  applyEnvelope,
+  createAssistant,
+  currentActivity,
+  toolSummary,
+} from "./lib/chat.js";
 import { editableSettings, settingsPayload } from "./lib/settings.js";
 import {
   BACKENDS,
@@ -107,15 +112,74 @@ function StatusIcon({ status }) {
   );
 }
 
+function Elapsed({ since }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - since) / 1000));
+  return (
+    <span className="process-elapsed">
+      {seconds < 60
+        ? `${seconds}초`
+        : `${Math.floor(seconds / 60)}분 ${seconds % 60}초`}
+    </span>
+  );
+}
+
+/** Open while live, closed afterwards, unless the user has chosen otherwise. */
+function LiveDetails({ live, className, summary, children }) {
+  const [choice, setChoice] = useState(null);
+  const open = choice ?? live;
+  return (
+    <details className={className} open={open}>
+      <summary
+        onClick={(event) => {
+          event.preventDefault();
+          setChoice(!open);
+        }}
+      >
+        {summary}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+/** Follows new output until the user scrolls up. */
+function LivePre({ text, live }) {
+  const ref = useRef(null);
+  const following = useRef(true);
+  useEffect(() => {
+    if (live && following.current && ref.current)
+      ref.current.scrollTop = ref.current.scrollHeight;
+  }, [text, live]);
+  return (
+    <pre
+      ref={ref}
+      className={live ? "live" : undefined}
+      onScroll={({ currentTarget: area }) => {
+        following.current =
+          area.scrollHeight - area.scrollTop - area.clientHeight < 24;
+      }}
+    >
+      {text}
+    </pre>
+  );
+}
+
 function ProcessLog({ message }) {
-  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState(null);
   const isRunning = message.status === "streaming";
+  const open = choice ?? isRunning;
+  const activity = isRunning ? currentActivity(message) : null;
   const tools = message.processes.filter((item) => item.kind === "tool").length;
   return (
-    <div className={`process-log ${open ? "expanded" : ""}`}>
+    <div className={`process-log ${open ? "expanded" : ""}`} aria-live="off">
       <button
         className="process-toggle"
-        onClick={() => setOpen(!open)}
+        onClick={() => setChoice(!open)}
         aria-expanded={open}
       >
         <span className={`process-status ${message.status}`}>
@@ -123,13 +187,17 @@ function ProcessLog({ message }) {
         </span>
         <span>
           {isRunning
-            ? "실행 과정을 확인하는 중"
+            ? activity.label
             : message.status === "cancelled"
               ? "실행 중지됨"
               : message.status === "failed"
                 ? "실행 기록 확인"
                 : "실행 완료"}
         </span>
+        {activity?.detail && (
+          <code className="process-detail">{activity.detail}</code>
+        )}
+        {isRunning && <Elapsed since={message.startedAt} />}
         <span className="process-count">
           {message.eventCount}개 이벤트{tools > 0 ? ` · 도구 ${tools}회` : ""}
         </span>
@@ -150,29 +218,47 @@ function ProcessLog({ message }) {
                 </span>
                 <div className="timeline-item">
                   {item.input || item.output ? (
-                    <details>
-                      <summary>
-                        {item.kind === "tool" ? (
-                          <Terminal size={13} />
-                        ) : (
-                          <Workflow size={13} />
-                        )}
-                        <span>{item.title}</span>
-                        <ChevronDown size={13} />
-                      </summary>
+                    <LiveDetails
+                      live={
+                        isRunning &&
+                        (item.status === "running" || item.kind === "plan")
+                      }
+                      summary={
+                        <>
+                          {item.kind === "tool" ? (
+                            <Terminal size={13} />
+                          ) : (
+                            <Workflow size={13} />
+                          )}
+                          <span>{item.title}</span>
+                          {item.kind === "tool" && toolSummary(item) && (
+                            <code className="process-detail">
+                              {toolSummary(item)}
+                            </code>
+                          )}
+                          <ChevronDown size={13} />
+                        </>
+                      }
+                    >
                       {item.input && (
                         <div className="tool-detail">
                           <span>입력</span>
-                          <pre>{item.input}</pre>
+                          <LivePre
+                            text={item.input}
+                            live={item.status === "running"}
+                          />
                         </div>
                       )}
                       {item.output && (
                         <div className="tool-detail">
                           <span>출력</span>
-                          <pre>{item.output}</pre>
+                          <LivePre
+                            text={item.output}
+                            live={item.status === "running"}
+                          />
                         </div>
                       )}
-                    </details>
+                    </LiveDetails>
                   ) : (
                     <div className="timeline-title">{item.title}</div>
                   )}
@@ -214,14 +300,24 @@ function AssistantMessage({ message, onAnswer }) {
         <ProcessLog message={message} />
         {(message.interactions || []).map(interaction => <InteractionPrompt key={interaction.id} interaction={interaction} onAnswer={onAnswer} />)}
         {message.thinking && (
-          <details className="thinking">
-            <summary>
-              <Sparkles size={14} />
-              생각 과정
-              <ChevronDown size={14} />
-            </summary>
-            <pre>{message.thinking}</pre>
-          </details>
+          <div aria-live="off">
+            <LiveDetails
+              className="thinking"
+              live={message.status === "streaming"}
+              summary={
+                <>
+                  <Sparkles size={14} />
+                  생각 과정
+                  <ChevronDown size={14} />
+                </>
+              }
+            >
+              <LivePre
+                text={message.thinking}
+                live={message.status === "streaming"}
+              />
+            </LiveDetails>
+          </div>
         )}
         {content && (
           <SmartMarkdown source={content} streaming={message.status === "streaming"} />

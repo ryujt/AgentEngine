@@ -551,3 +551,51 @@ test("chat renders Markdown tables, inline breaks and SmartMD diagrams", async (
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("progress is shown live while the engine runs and folds when it finishes", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (input, init) => {
+      if (!String(input).endsWith("/api/chat")) return original(input, init);
+      const encoder = new TextEncoder();
+      const body = new ReadableStream({
+        start(controller) {
+          window.emit = (type, data) =>
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type, data })}\n\n`));
+          window.finish = () => controller.close();
+        },
+      });
+      return Promise.resolve(new Response(body, { headers: { "Content-Type": "text/event-stream" } }));
+    };
+  });
+  const emit = (type, data) => page.evaluate(([t, d]) => window.emit(t, d), [type, data]);
+  await page.goto("/");
+  await page.locator(".composer textarea").fill("피보나치");
+  await page.getByRole("button", { name: "메시지 전송" }).click();
+  await page.waitForFunction(() => window.emit);
+  const toggle = page.locator(".process-toggle");
+  const thinking = page.locator(".thinking pre");
+
+  await emit("start", {});
+  await emit("qwen", { type: "stream_event", event: { type: "content_block_delta", delta: { thinking: "줄\n".repeat(60) + "마지막 생각" } } });
+  await expect(toggle).toContainText("생각하는 중");
+  await expect(thinking).toBeVisible();
+  await expect.poll(() => thinking.evaluate((e) => e.scrollTop > 0 && e.scrollHeight - e.scrollTop - e.clientHeight < 2)).toBe(true);
+  await expect(page.locator(".process-elapsed")).toHaveText(/[1-9]초/);
+
+  await emit("qwen", { type: "assistant", message: { content: [{ type: "tool_use", id: "c1", name: "shell", input: { command: "gcc fib.c" } }] } });
+  await emit("qwen", { type: "tool_progress", tool_use_id: "c1", output_delta: "compiling" });
+  await expect(toggle).toContainText("shell 실행 중");
+  await expect(toggle).toContainText("gcc fib.c");
+  await expect(page.locator(".tool-detail pre").filter({ hasText: "compiling" })).toBeVisible();
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+
+  await emit("qwen", { type: "result", result: "완료했습니다." });
+  await emit("done", { status: "completed", result: "완료했습니다." });
+  await page.evaluate(() => window.finish());
+  await expect(toggle).toContainText("실행 완료");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(thinking).toBeHidden();
+  await expect(page.locator(".markdown")).toContainText("완료했습니다.");
+});
