@@ -157,6 +157,9 @@ docker compose start   # 재시작 (qwen-code의 chatengine-rust와 무관)
 | `item/reasoning/textDelta`·`summaryTextDelta` | `qwen` / `stream_event` `content_block_delta {delta:{thinking}}` |
 | `item/completed` agentMessage / reasoning | `qwen` / `assistant` `[{type:"text"}]` / `[{type:"thinking"}]` |
 | `item/started` commandExecution·fileChange·mcpToolCall·dynamicToolCall·webSearch·imageView·collabAgentToolCall … | `qwen` / `assistant` `[{type:"tool_use",id:itemId,name,input}]` |
+| `item/commandExecution/outputDelta`·`item/mcpToolCall/progress` | `qwen` / `tool_progress` `{tool_use_id,output_delta}` (실행 중 출력) |
+| `item/reasoning/summaryPartAdded`(두 번째부터) | `qwen` / `stream_event` `content_block_delta {delta:{thinking:"\n\n"}}` |
+| `turn/plan/updated` | `qwen` / `system` `plan_update {explanation,plan:[{step,status}]}` |
 | 같은 항목의 `item/completed` | `qwen` / `user` `[{type:"tool_result",tool_use_id,content,is_error}]` |
 | `item/completed` plan·contextCompaction, `error`(재시도) | `qwen` / `system` (`plan`·`compaction`·`retry`) |
 | `thread/tokenUsage/updated` | 결과 프레임의 `usage`에 반영 |

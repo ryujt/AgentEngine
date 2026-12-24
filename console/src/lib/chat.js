@@ -12,6 +12,7 @@ export function createAssistant(id) {
     usage: null,
     error: "",
     eventCount: 0,
+    phase: "connecting",
     startedAt: Date.now(),
     endedAt: null,
     _textParts: [],
@@ -78,11 +79,79 @@ function addTool(state, block) {
     };
 }
 
+const LIVE_OUTPUT_LIMIT = 20000;
+const PLAN_MARKS = { completed: "✓", inProgress: "▶", pending: "○" };
+
+function planText(data) {
+  const steps = (data.plan || []).map(
+    (item) => `${PLAN_MARKS[item.status] || "○"} ${item.step}`,
+  );
+  return [data.explanation, ...steps].filter(Boolean).join("\n");
+}
+
+function nextPhase(phase, envelope) {
+  const data = envelope.data || {};
+  if (envelope.type === "interaction") return "question";
+  if (envelope.type === "start") return "waiting";
+  if (envelope.type !== "qwen") return phase;
+  if (data.type === "stream_event") {
+    const delta = data.event?.delta || {};
+    if (delta.thinking) return "thinking";
+    if (delta.text) return "writing";
+    if (delta.partial_json) return "preparing";
+    return phase === "question" ? "waiting" : phase;
+  }
+  if (data.type === "system" && data.subtype === "retry") return "retrying";
+  return "waiting";
+}
+
+/** Short description of a tool call: its command, path or query. */
+export function toolSummary(item) {
+  try {
+    const input = JSON.parse(item.input);
+    const value =
+      input.command ??
+      input.file_path ??
+      input.path ??
+      input.query ??
+      input.changes?.map((change) => change.path).join(", ");
+    const text = Array.isArray(value) ? value.join(" ") : value;
+    return typeof text === "string"
+      ? text.replace(/\s+/g, " ").trim().slice(0, 200)
+      : "";
+  } catch {
+    return ""; // Input is still streaming or is not JSON.
+  }
+}
+
+/** What the engine is doing right now, for the live status line. */
+export function currentActivity(message) {
+  if (message.phase === "question")
+    return { label: "답변을 기다리는 중", detail: "" };
+  const tool = message.processes.findLast(
+    (item) => item.kind === "tool" && item.status === "running",
+  );
+  if (tool)
+    return { label: `${tool.title} 실행 중`, detail: toolSummary(tool) };
+  const labels = {
+    connecting: "서버에 연결하는 중",
+    thinking: "생각하는 중",
+    writing: "답변을 작성하는 중",
+    preparing: "도구 실행을 준비하는 중",
+    retrying: "모델에 다시 연결하는 중",
+  };
+  return {
+    label: labels[message.phase] || "모델 응답을 기다리는 중",
+    detail: "",
+  };
+}
+
 export function applyEnvelope(previous, envelope) {
   const state = {
     ...previous,
     processes: [...previous.processes],
     eventCount: previous.eventCount + 1,
+    phase: nextPhase(previous.phase, envelope),
   };
   if (envelope.requestId) state.requestId = envelope.requestId;
   const data = envelope.data || {};
@@ -129,7 +198,32 @@ export function applyEnvelope(previous, envelope) {
         "실행이 완료되지 않았습니다. 실행 기록과 서버 설정을 확인해 주세요.";
   } else if (envelope.type === "qwen") {
     if (data.session_id) state.sessionId = data.session_id;
-    if (data.type === "system") {
+    if (data.type === "system" && data.subtype === "plan_update") {
+      const item = {
+        id: "plan",
+        kind: "plan",
+        title: "작업 계획",
+        status: "completed",
+        output: planText(data),
+      };
+      const index = state.processes.findIndex(({ id }) => id === item.id);
+      if (index < 0) state.processes.push(item);
+      else state.processes[index] = item;
+    } else if (
+      data.type === "tool_progress" &&
+      typeof data.output_delta === "string"
+    ) {
+      state.processes = state.processes.map((item) =>
+        item.id === data.tool_use_id && item.status === "running"
+          ? {
+              ...item,
+              output: (item.output + data.output_delta).slice(
+                -LIVE_OUTPUT_LIMIT,
+              ),
+            }
+          : item,
+      );
+    } else if (data.type === "system") {
       const title =
         data.subtype === "init"
           ? "작업 엔진 준비 완료"
@@ -217,7 +311,11 @@ export function applyEnvelope(previous, envelope) {
           status: block.is_error ? "failed" : "completed",
         };
         if (index >= 0)
-          state.processes[index] = { ...state.processes[index], ...result };
+          state.processes[index] = {
+            ...state.processes[index],
+            ...result,
+            output: result.output || state.processes[index].output,
+          };
         else
           state.processes.push({
             id: block.tool_use_id,

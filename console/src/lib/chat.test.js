@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyEnvelope, createAssistant } from "./chat.js";
+import { applyEnvelope, createAssistant, currentActivity } from "./chat.js";
 
 const qwen = (data, seq = 1) => ({
   type: "qwen",
@@ -196,4 +196,34 @@ test('subagent streams remain in the timeline and cannot replace the main sessio
   ]);
   assert.equal(state.sessionId,'parent');assert.equal(state.text,'parent answer');assert.equal(state.result,'');assert.equal(state.usage,null);
   assert.equal(state.processes.find(item=>item.id==='child-worker').output,'child result');assert.equal(state.interactions[0].id,'approval');
+});
+
+test("live tool output and the current activity follow the stream", () => {
+  const start = [
+    qwen({ type: "stream_event", event: { delta: { thinking: "음" } } }),
+  ];
+  assert.equal(currentActivity(createAssistant("a")).label, "서버에 연결하는 중");
+  assert.equal(currentActivity(applyAll(start)).label, "생각하는 중");
+  start.push(
+    qwen({ type: "assistant", message: { content: [{ type: "tool_use", id: "c1", name: "shell", input: { command: "make all" } }] } }),
+    qwen({ type: "tool_progress", tool_use_id: "c1", output_delta: "one\n" }),
+    qwen({ type: "tool_progress", tool_use_id: "c1", output_delta: "two\n" }),
+  );
+  const running = applyAll(start);
+  assert.equal(running.processes.length, 1);
+  assert.equal(running.processes[0].output, "one\ntwo\n");
+  assert.deepEqual(currentActivity(running), { label: "shell 실행 중", detail: "make all" });
+  const result = (content) =>
+    applyAll([...start, qwen({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "c1", content }] } })]);
+  assert.equal(result("final").processes[0].output, "final");
+  assert.equal(result("").processes[0].output, "one\ntwo\n");
+  assert.equal(currentActivity(result("final")).label, "모델 응답을 기다리는 중");
+});
+
+test("plan updates replace the previous plan", () => {
+  const plan = (status) =>
+    qwen({ type: "system", subtype: "plan_update", plan: [{ step: "작성", status }] });
+  const state = applyAll([plan("inProgress"), plan("completed")]);
+  assert.equal(state.processes.length, 1);
+  assert.equal(state.processes[0].output, "✓ 작성");
 });

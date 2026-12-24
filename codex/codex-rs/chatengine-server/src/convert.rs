@@ -52,6 +52,11 @@ impl Converter {
             {"type":"tool_result","tool_use_id":id,"content":content,"is_error":is_error}]}}))
     }
 
+    /// Live output of a running tool. The later `tool_result` carries the full output.
+    fn tool_progress(&self, params: &Value, output: String) -> Frame {
+        self.qwen(json!({"type":"tool_progress","tool_use_id":params["itemId"],"output_delta":output}))
+    }
+
     pub fn init(&self, model: &str, cwd: &str) -> Frame {
         self.qwen(json!({"type":"system","subtype":"init","model":model,"cwd":cwd,"engine":"codex"}))
     }
@@ -65,6 +70,19 @@ impl Converter {
                 vec![self.stream(json!({"type":"content_block_delta","index":0,
                     "delta":{"type":"thinking_delta","thinking":params["delta"]}}))]
             }
+            // Separate summary parts, whose deltas otherwise run together.
+            "item/reasoning/summaryPartAdded" if params["summaryIndex"].as_i64().is_some_and(|i| i > 0) => {
+                vec![self.stream(json!({"type":"content_block_delta","index":0,
+                    "delta":{"type":"thinking_delta","thinking":"\n\n"}}))]
+            }
+            "item/commandExecution/outputDelta" => {
+                vec![self.tool_progress(params, params["delta"].as_str().unwrap_or_default().to_owned())]
+            }
+            "item/mcpToolCall/progress" => {
+                vec![self.tool_progress(params, format!("{}\n", params["message"].as_str().unwrap_or_default()))]
+            }
+            "turn/plan/updated" => vec![self.qwen(json!({"type":"system","subtype":"plan_update",
+                "explanation":params["explanation"],"plan":params["plan"]}))],
             "item/started" => self.item_started(&params["item"]),
             "item/completed" => self.item_completed(&params["item"]),
             "thread/tokenUsage/updated" => {
@@ -380,6 +398,21 @@ mod tests {
         assert_eq!(block["tool_use_id"], "c1");
         assert_eq!(block["is_error"], true);
         assert!(block["content"].as_str().unwrap().contains("exit code 2"));
+    }
+
+    #[test]
+    fn live_progress_is_forwarded() {
+        let mut c = Converter::new("t");
+        let output = c.notification("item/commandExecution/outputDelta", &json!({"itemId":"c1","delta":"빌드 중\n"}));
+        assert_eq!(output, [("qwen", json!({"type":"tool_progress","tool_use_id":"c1","output_delta":"빌드 중\n","session_id":"t"}))]);
+        let mcp = c.notification("item/mcpToolCall/progress", &json!({"itemId":"x","message":"50%"}));
+        assert_eq!(mcp[0].1["output_delta"], "50%\n");
+        let plan = c.notification("turn/plan/updated", &json!({"explanation":null,"plan":[{"step":"작성","status":"inProgress"}]}));
+        assert_eq!(plan[0].1["subtype"], "plan_update");
+        assert_eq!(plan[0].1["plan"][0]["step"], "작성");
+        assert!(c.notification("item/reasoning/summaryPartAdded", &json!({"summaryIndex":0})).is_empty());
+        let part = c.notification("item/reasoning/summaryPartAdded", &json!({"summaryIndex":1}));
+        assert_eq!(part[0].1["event"]["delta"]["thinking"], "\n\n");
     }
 
     #[test]
