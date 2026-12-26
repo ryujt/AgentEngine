@@ -5,6 +5,11 @@
 | 대상 | 실행 기록 | 상태 |
 | --- | --- | --- |
 | 2026-12-24 TO-BE 설계, 연동 계약, SQLite, HTML 시안 | [AR-DESIGN-01](AR-DESIGN-01.md) | 설계 검증 완료 · 실제 앱 E2E는 구현 후 |
+| 2026-12-26 업무 서버 | [AR-IMPL-SERVER](AR-IMPL-SERVER.md) | 통과 |
+| 2026-12-26 Codex 연동, 실행기, 실제 모델 | [AR-IMPL-AGENT](AR-IMPL-AGENT.md) | 통과 · 모델이 느리면 90초 초과 |
+| 2026-12-26 React 화면 | [AR-IMPL-WEB](AR-IMPL-WEB.md) | 통과 |
+| 2026-12-26 실제 앱 E2E | [AR-E2E-01](AR-E2E-01.md) | 43개 중 38개 전부, 3개 일부, 2개 미확인 |
+| 2026-12-26 독립 검토 반영과 최종 실행 | [AR-FINAL-01](AR-FINAL-01.md) | 최종 판정 |
 
 ## 2026년 12월 24일 최종 판정
 

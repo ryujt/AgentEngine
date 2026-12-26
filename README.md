@@ -7,6 +7,7 @@ Qwen Code와 Codex 기반 AI 에이전트 엔진을 하나의 공통 HTTP·SSE A
 | [`qwen-code/`](qwen-code/README.md) | Qwen Code의 스킬을 포함한 독립 Rust 에이전트 서버 | `http://127.0.0.1:3002` |
 | [`codex/`](codex/README.md) | OpenAI Codex 런타임을 내장한 Rust 서버 | `http://127.0.0.1:3003` |
 | [`console/`](console/README.md) | 엔진을 선택해 대화하고 설정하는 React 콘솔 | `http://127.0.0.1:5173` |
+| [`examples/receivables-agent/`](examples/receivables-agent/README.md) | Codex 서버를 엔진으로 쓰는 미수금 조사 React 예제 | `http://127.0.0.1:4310` |
 
 패키지·컨테이너·환경 변수 이름에는 기존 이름인 `chatengine`과 `CHATENGINE_`을 사용합니다.
 
