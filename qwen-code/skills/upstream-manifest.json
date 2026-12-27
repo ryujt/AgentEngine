@@ -1,0 +1,1672 @@
+{
+  "version": 1,
+  "source": {
+    "repository": "https://github.com/QwenLM/qwen-code",
+    "commit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+    "dirty": false,
+    "bundledPath": "packages/core/src/skills/bundled"
+  },
+  "license": "Apache-2.0",
+  "licenseSha256": "55367b61ccd2a016a0159ad886bd66a3ee6cb5e873d0c75c803c897dd245b075",
+  "statusMeaning": "native-adapter records required behavior implemented through independent native services. Local behavioral evidence is documented separately; copied assets alone do not certify execution or hosted-service availability.",
+  "excludedSourceFiles": [
+    "docs/users/_meta.ts",
+    "docs/users/configuration/_meta.ts",
+    "docs/users/extension/_meta.ts",
+    "docs/users/features/_meta.ts",
+    "docs/users/features/channels/_meta.ts",
+    "docs/users/ide-integration/_meta.ts",
+    "docs/users/reference/_meta.ts",
+    "docs/users/support/_meta.ts",
+    "packages/core/src/skills/bundled/agent-delegation/SKILL.test.ts",
+    "packages/core/src/skills/bundled/auto-memory/SKILL.test.ts",
+    "packages/core/src/skills/bundled/autofix-pr/SKILL.test.ts",
+    "packages/core/src/skills/bundled/batch-api/SKILL.test.ts",
+    "packages/core/src/skills/bundled/dataviz/scripts/validate_palette.test.js",
+    "packages/core/src/skills/bundled/goal-draft/SKILL.test.ts",
+    "packages/core/src/skills/bundled/loop/SKILL.test.ts",
+    "packages/core/src/skills/bundled/loop/autonomous-loop.test.ts",
+    "packages/core/src/skills/bundled/loop/autonomous-loop.ts",
+    "packages/core/src/skills/bundled/loop/loop-task-file.test.ts",
+    "packages/core/src/skills/bundled/loop/loop-task-file.ts",
+    "packages/core/src/skills/bundled/loop/loop-tick-resolver.test.ts",
+    "packages/core/src/skills/bundled/loop/loop-tick-resolver.ts",
+    "packages/core/src/skills/bundled/review/DESIGN.md",
+    "packages/core/src/skills/bundled/review/SKILL.test.ts",
+    "packages/core/src/skills/bundled/workflow-authoring/SKILL.test.ts",
+    "packages/core/src/skills/bundled/workflow-creator/SKILL.test.ts",
+    "packages/core/src/skills/bundled/zvec-grep-install/SKILL.test.ts"
+  ],
+  "workflowApi": {
+    "globals": [
+      "phase(title)",
+      "log(message)",
+      "agent(prompt, options?)",
+      "parallel(thunks)",
+      "pipeline(items, ...stages)",
+      "workflow(nameOrRef, args?, { stepId }?)",
+      "args",
+      "budget.total",
+      "budget.spent()",
+      "budget.remaining()"
+    ],
+    "agentOptions": [
+      "stepId",
+      "label",
+      "phase",
+      "schema",
+      "model",
+      "effort",
+      "agentType",
+      "isolation",
+      "workingDir",
+      "stallMs",
+      "disallowedTools",
+      "tools"
+    ],
+    "contract": [
+      "async function body with top-level await and explicit return",
+      "optional pure-literal export const meta removed before execution",
+      "no imports, filesystem, shell, environment or network in script",
+      "Date and Math.random forbidden for deterministic resume",
+      "schema result through structured_output; per-agent failure returns null; call validation rejects",
+      "resume caches unchanged ordered prefix of prompts/options and args"
+    ]
+  },
+  "skills": [
+    {
+      "name": "agent-delegation",
+      "description": "Reference for briefing a subagent or a fork — what to put in the prompt, what not to delegate, and a worked example. Load before writing a delegation prompt; the Agent tool's own description carries the launch rules and the background-agent rules.",
+      "source": "packages/core/src/skills/bundled/agent-delegation",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "e8c396feb979b0c35b9aea8b22f68b5b6d0ca04873283b47f3b10a13e7f5fc89",
+      "treeSha256": "7b68228401a7600b89678eff121a280b507f3895e7f55a7d5835f68a9e773bdb",
+      "fileCount": 1,
+      "totalBytes": 3393,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "agent"
+        ],
+        "runtime": [
+          "subagent dispatch, fork history, agent definitions and execution policy"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/agent-delegation/SKILL.md",
+          "bytes": 3393,
+          "sha256": "e8c396feb979b0c35b9aea8b22f68b5b6d0ca04873283b47f3b10a13e7f5fc89"
+        }
+      ]
+    },
+    {
+      "name": "auto-memory",
+      "description": "Auto-memory guidance — each memory type with examples, the metadata rules and team memory. Load once you decide to save a memory.",
+      "source": "packages/core/src/skills/bundled/auto-memory",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "e25bd61b34c717bdc520d0b3d34b0afbe8d980137eb47a829392747cd786272b",
+      "treeSha256": "9b78c6ad788499027d8d45aa0c813f3386010714277ddcd20fccb136b32cd943",
+      "fileCount": 1,
+      "totalBytes": 14745,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "read_file",
+          "write_file",
+          "edit"
+        ],
+        "runtime": [
+          "resident memory policy with scoped directories, metadata template, private indexes and generated team index",
+          "cross-session memory discovery, maintenance and retrieval"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/auto-memory/SKILL.md",
+          "bytes": 14745,
+          "sha256": "e25bd61b34c717bdc520d0b3d34b0afbe8d980137eb47a829392747cd786272b"
+        }
+      ]
+    },
+    {
+      "name": "autofix-pr",
+      "description": "Watch a pull request and fix it from a worktree of its own (or, with --in-place, the user's own checkout) - CI failures, review feedback from trusted authors and merge conflicts are fixed, pushed to the PR branch and answered on the PR under the user's git and gh identity. Usage - /autofix-pr [<pr>|<pr-url>] [--once] [--in-place] [--every <minutes>] [--no-reply] [--yes] [instructions], /autofix-pr status [<pr>], /autofix-pr resume [<pr>], /autofix-pr stop [<pr>].",
+      "source": "packages/core/src/skills/bundled/autofix-pr",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "c72c3b09cb7f0cc8882c5c060d7de352a801690b1bd036aef50bc4eb644750a1",
+      "treeSha256": "e6b99d7170f39b23292a9a71e88fb479ed21bbf8d1a9d9200029f66ab4b0c349",
+      "fileCount": 1,
+      "totalBytes": 64876,
+      "frontmatter": {
+        "allowedTools": [
+          "read_file(/.qwen/tmp/autofix-pr-*)",
+          "write_file(/.qwen/tmp/autofix-pr-*-brief.md)",
+          "write_file(/.qwen/tmp/autofix-pr-*-plan.json)",
+          "write_file(/.qwen/tmp/autofix-pr-*-instructions.txt)",
+          "cron_list",
+          "autofix_pr(command:snapshot,watch:confirmed)",
+          "autofix_pr(command:ci-log,watch:confirmed)",
+          "autofix_pr(command:sync,watch:confirmed)",
+          "autofix_pr(command:push,watch:confirmed)",
+          "autofix_pr(command:reply,watch:confirmed)",
+          "autofix_pr(command:rerun,watch:confirmed)",
+          "autofix_pr(command:fix-end,watch:confirmed)",
+          "autofix_pr(command:status)",
+          "autofix_pr(command:cleanup,watch:confirmed)"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "[<pr>|<pr-url>] [--once] [--in-place] [--every <minutes>] [--no-reply] [--yes] [instructions] | status [<pr>] | resume [<pr>] | stop [<pr>]"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "autofix_pr",
+          "agent",
+          "cron_create",
+          "cron_list",
+          "cron_delete",
+          "read_file",
+          "write_file",
+          "ask_user_question",
+          "run_shell_command"
+        ],
+        "runtime": [
+          "native autofix helper state machine and trusted-author/refusal/write gates",
+          "owned worktrees, watch ownership and budgets, background completion notifications, durable scheduling"
+        ],
+        "cliHelpers": [
+          "prepare",
+          "schedule",
+          "snapshot",
+          "ci-log",
+          "sync",
+          "push",
+          "reply",
+          "rerun",
+          "fix-end",
+          "status",
+          "cleanup",
+          "unattended",
+          "attended"
+        ]
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/autofix-pr/SKILL.md",
+          "bytes": 64876,
+          "sha256": "c72c3b09cb7f0cc8882c5c060d7de352a801690b1bd036aef50bc4eb644750a1"
+        }
+      ]
+    },
+    {
+      "name": "batch",
+      "description": "Execute batch operations on multiple files in parallel. Automatically discovers files, splits into chunks, and processes with parallel worker agents. Use `/batch` followed by operation and file pattern. For many independent single-turn transforms (translate/rewrite/extract each file into a new file) that can wait minutes to hours, you may suggest the user type `/batch-api` themselves for the half-price asynchronous Batch API — you cannot invoke it, and it is not suited to in-place edits or tasks needing tool feedback.",
+      "source": "packages/core/src/skills/bundled/batch",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "e4ae993514eb87aa2dbf5b44d69336279287d00c0c9aa6c0a59b183527ae5ab2",
+      "treeSha256": "9b0b2855621544132e43245034dc8ca37b3c74328fd529a924351e3c0832fadb",
+      "fileCount": 1,
+      "totalBytes": 9299,
+      "frontmatter": {
+        "allowedTools": [
+          "task",
+          "glob",
+          "grep_search",
+          "read_file",
+          "edit",
+          "write_file",
+          "run_shell_command",
+          "ask_user_question"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "<operation> <file-pattern>"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "task",
+          "glob",
+          "grep_search",
+          "read_file",
+          "edit",
+          "write_file",
+          "run_shell_command",
+          "ask_user_question"
+        ],
+        "runtime": [
+          "concurrent foreground subagents with per-file outcomes and cancellation"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/batch/SKILL.md",
+          "bytes": 9299,
+          "sha256": "e4ae993514eb87aa2dbf5b44d69336279287d00c0c9aa6c0a59b183527ae5ab2"
+        }
+      ]
+    },
+    {
+      "name": "batch-api",
+      "description": "Prepare a many-file, single-turn transform (translate, rewrite, extract) as a plan and submit it to the asynchronous, half-price DashScope Batch API; results are delivered as new files hours later. Invoke explicitly with /batch-api.",
+      "source": "packages/core/src/skills/bundled/batch-api",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "a0baeb1fd338bc4967407ffafb99c15b1d25c316dfbfbea4e7169bb964a7b27b",
+      "treeSha256": "777054268c36e46ef770061314de4989fc9fcbf42be98ab9f58ba8cb420ca17d",
+      "fileCount": 1,
+      "totalBytes": 8943,
+      "frontmatter": {
+        "allowedTools": [
+          "glob",
+          "grep_search",
+          "read_file"
+        ],
+        "disableModelInvocation": true,
+        "userInvocable": true,
+        "argumentHint": "<task>"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "glob",
+          "grep_search",
+          "read_file",
+          "write_file",
+          "run_shell_command"
+        ],
+        "runtime": [
+          "native asynchronous DashScope batch executor, readiness check, snapshot preview/digest spending gate, background collect and conflict-safe delivery"
+        ],
+        "cliHelpers": [
+          "check",
+          "run",
+          "collect",
+          "retry"
+        ]
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/batch-api/SKILL.md",
+          "bytes": 8943,
+          "sha256": "a0baeb1fd338bc4967407ffafb99c15b1d25c316dfbfbea4e7169bb964a7b27b"
+        }
+      ]
+    },
+    {
+      "name": "coordinate",
+      "description": "Coordinate a small team of Qwen Code teammates with enforced read-only workers, an optional worktree-pinned writer, shared tasks, peer messages, and existing Agent View tabs. Invoke explicitly with /coordinate.",
+      "source": "packages/core/src/skills/bundled/coordinate",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "0574d33ab74e84a6d8d65e4766459a4ac38c45cc05e422178319e9b535c7e255",
+      "treeSha256": "c33c70c967a0b75865cb5d7a935210339d7748ceb1da4f9f8abca239e7564414",
+      "fileCount": 1,
+      "totalBytes": 3980,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": true,
+        "userInvocable": true,
+        "argumentHint": "<goal>"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "team_create",
+          "agent",
+          "task_create",
+          "task_update",
+          "task_list",
+          "send_message",
+          "request_shutdown",
+          "enter_worktree",
+          "team_delete"
+        ],
+        "optionalTools": [
+          "team_plan_approval"
+        ],
+        "runtime": [
+          "shared team tasks and peer messages, runtime-enforced read-only workers, one worktree-pinned writer and shutdown"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/coordinate/SKILL.md",
+          "bytes": 3980,
+          "sha256": "0574d33ab74e84a6d8d65e4766459a4ac38c45cc05e422178319e9b535c7e255"
+        }
+      ]
+    },
+    {
+      "name": "dataviz",
+      "description": "Design guidance for charts, graphs, dashboards, maps, and data visualizations, including a local palette validator.",
+      "source": "packages/core/src/skills/bundled/dataviz",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "1c9c7f32c9c3fc60ffb513ae40b81fc948bcd2caa20ecd2a0d2c2272ebff8a4b",
+      "treeSha256": "44bbfcab4939c505c6b8b6022652870d4a28def8914678e938fdec56f166771d",
+      "fileCount": 5,
+      "totalBytes": 14119,
+      "frontmatter": {
+        "allowedTools": [
+          "read_file"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "read_file",
+          "run_shell_command"
+        ],
+        "runtime": [
+          "palette validation executable (upstream asset uses Node.js; native Rust equivalent must be provided to avoid a Node dependency)"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "references/anti-patterns.md",
+          "source": "packages/core/src/skills/bundled/dataviz/references/anti-patterns.md",
+          "bytes": 574,
+          "sha256": "7e3727e79b4898ac93701ba8d4b18d7f5dd0a7a1972781e19e90c8b1ba80568b"
+        },
+        {
+          "path": "references/choosing-a-form.md",
+          "source": "packages/core/src/skills/bundled/dataviz/references/choosing-a-form.md",
+          "bytes": 1223,
+          "sha256": "392220df69fe7a3c2ec1ceb75b606ece3884adbd04616d9b5ac796d50d0085bf"
+        },
+        {
+          "path": "references/palette.md",
+          "source": "packages/core/src/skills/bundled/dataviz/references/palette.md",
+          "bytes": 1565,
+          "sha256": "4ff614bcc470db679fe9a4d097c726a1524466ba5236cbb5f8781bda5a744a3a"
+        },
+        {
+          "path": "scripts/validate_palette.js",
+          "source": "packages/core/src/skills/bundled/dataviz/scripts/validate_palette.js",
+          "bytes": 8702,
+          "sha256": "b20ac29cb6529960482d4253ba60b899dfafc4b45ba24aa0a8284e9ab6b1028b"
+        },
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/dataviz/SKILL.md",
+          "bytes": 2055,
+          "sha256": "1c9c7f32c9c3fc60ffb513ae40b81fc948bcd2caa20ecd2a0d2c2272ebff8a4b"
+        }
+      ]
+    },
+    {
+      "name": "extension-creator",
+      "description": "Create, scaffold, customize, validate, and locally test Qwen Code extensions. Use when the user wants a new Qwen Code extension, needs help choosing an extension template, wants to add QWEN.md context, commands, skills, agents, MCP servers, settings, hooks, channels, or LSP servers, or asks how to link and test an extension locally. Invoke with `/extension-creator` followed by an extension path and optional template name.",
+      "source": "packages/core/src/skills/bundled/extension-creator",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "dd8584149a186e87629edfd2059c46a76fdd5ef52767e77e89027238c58fa5fc",
+      "treeSha256": "5ee0d525ec47c2aa93ff1be03912f6a1c5f856c421001b4203696ff04d0aded7",
+      "fileCount": 1,
+      "totalBytes": 20070,
+      "frontmatter": {
+        "allowedTools": [
+          "run_shell_command",
+          "write_file",
+          "edit",
+          "read_file",
+          "glob",
+          "grep_search",
+          "ask_user_question"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "<extension-path> [template]"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "run_shell_command",
+          "write_file",
+          "edit",
+          "read_file",
+          "glob",
+          "grep_search",
+          "ask_user_question"
+        ],
+        "runtime": [
+          "native extension scaffold/templates, registry, linking consent, configuration hydration and resource loaders"
+        ],
+        "cliHelpers": [
+          "new",
+          "list",
+          "link",
+          "settings set",
+          "uninstall"
+        ]
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/extension-creator/SKILL.md",
+          "bytes": 20070,
+          "sha256": "dd8584149a186e87629edfd2059c46a76fdd5ef52767e77e89027238c58fa5fc"
+        }
+      ]
+    },
+    {
+      "name": "goal-draft",
+      "description": "Turn a fuzzy intention into a /goal objective the Goal verifier can actually judge - one outcome, numbered binary \"Done when\" checks that leave evidence in the transcript, guardrails, a budget, and a block protocol. Use when the user wants to set or define a goal, asks whether a goal is good enough, or says \"keep going until X\". Usage - /goal-draft <what you want done>, or /goal-draft <existing goal> to tighten it. This skill only writes the objective; it never starts the work.",
+      "source": "packages/core/src/skills/bundled/goal-draft",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "903669b518d850f23ac09a661392291916a2fcc733902c7f49868aa94726b124",
+      "treeSha256": "ebc14b49b64da85f7eb11a9af990e3cef98e71d9627cd759ec2ab0e70c83160a",
+      "fileCount": 1,
+      "totalBytes": 14009,
+      "frontmatter": {
+        "allowedTools": [
+          "get_goal",
+          "read_file",
+          "glob",
+          "grep_search"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "[intent, or an existing goal to tighten]"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "get_goal",
+          "read_file",
+          "glob",
+          "grep_search",
+          "ask_user_question"
+        ],
+        "optionalTools": [
+          "propose_goal"
+        ],
+        "runtime": [
+          "active goal state; proposal dialog or explicitly unapplied text handoff; verifier evidence semantics described by the reference"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/goal-draft/SKILL.md",
+          "bytes": 14009,
+          "sha256": "903669b518d850f23ac09a661392291916a2fcc733902c7f49868aa94726b124"
+        }
+      ]
+    },
+    {
+      "name": "loop",
+      "description": "Create a loop that runs a prompt now and follows up either on a fixed schedule or through self-paced wakeups. Usage - /loop check the build, /loop 5m check the build, /loop check the PR every 30m. /loop list to show jobs, /loop clear to cancel all.",
+      "source": "packages/core/src/skills/bundled/loop",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "fdccdc2f4de729046ba10219b0b191237f7aa42d924f44e5ce0e3c8000773c04",
+      "treeSha256": "d07ae7bc8b508429578069d982ab523141954defbfb5692fc151eb9f6dfec405",
+      "fileCount": 1,
+      "totalBytes": 10176,
+      "frontmatter": {
+        "allowedTools": [
+          "cron_create",
+          "cron_list",
+          "cron_delete",
+          "loop_wakeup"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "[interval] [prompt] | list | clear"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "cron_create",
+          "cron_list",
+          "cron_delete",
+          "loop_wakeup",
+          "skill"
+        ],
+        "runtime": [
+          "scheduled turn delivery, durable/session task ownership, self-paced wakeups, autonomous and loop.md sentinel resolution, notifications and cancellation"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/loop/SKILL.md",
+          "bytes": 10176,
+          "sha256": "fdccdc2f4de729046ba10219b0b191237f7aa42d924f44e5ce0e3c8000773c04"
+        }
+      ]
+    },
+    {
+      "name": "new-app",
+      "description": "Workflow for creating new applications from scratch. Covers requirements gathering, tech stack selection, scaffolding, implementation, and delivery of a functional prototype.",
+      "source": "packages/core/src/skills/bundled/new-app",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "3acd7a4998d76516e3ccea9d2765fe95e3b39311e3b2b2b6dc82bc5df71f1a24",
+      "treeSha256": "ae6d8b4fa4d96e12c90a69e75563c6718194f642b3826fc0ffecec5183db2eee",
+      "fileCount": 1,
+      "totalBytes": 4543,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "read_file",
+          "write_file",
+          "edit",
+          "run_shell_command",
+          "ask_user_question"
+        ],
+        "runtime": [
+          "workspace file and shell tools; user response and approval continuation"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/new-app/SKILL.md",
+          "bytes": 4543,
+          "sha256": "3acd7a4998d76516e3ccea9d2765fe95e3b39311e3b2b2b6dc82bc5df71f1a24"
+        }
+      ]
+    },
+    {
+      "name": "qc-helper",
+      "description": "Answer any question about Qwen Code usage, features, configuration, and troubleshooting by referencing the official user documentation. Also helps users view or modify their settings.json. Invoke with `/qc-helper` followed by a question, e.g. `/qc-helper how do I configure MCP servers?` or `/qc-helper change approval mode to yolo`.",
+      "source": "packages/core/src/skills/bundled/qc-helper",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "b67b6681660f4646056c07b5e719c02eea8065d1a5ee9162381efd1d5cda1d1a",
+      "treeSha256": "130cae115618cb41691097a313ac803ea131399eaf2c9f7f33c99be11d9838c9",
+      "fileCount": 97,
+      "totalBytes": 2496816,
+      "frontmatter": {
+        "allowedTools": [
+          "read_file",
+          "edit_file",
+          "grep_search",
+          "glob",
+          "read_many_files"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "<question>"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "read_file",
+          "edit_file",
+          "grep_search",
+          "glob",
+          "read_many_files"
+        ],
+        "runtime": [
+          "readable skill-relative docs; this is Qwen product guidance and must not be presented as ChatEngine settings guidance"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "docs/common-workflow.md",
+          "source": "docs/users/common-workflow.md",
+          "bytes": 20085,
+          "sha256": "0e1e494f96905ff8ec6ef5435de688c46779f434904d933870d2c8dd06889193",
+          "upstreamSha256": "fc2d87c723b1493c2663e918d96f565ed3fdb2b1ca94fd87203837c86e021f9e",
+          "upstreamBytes": 20088
+        },
+        {
+          "path": "docs/configuration/auth.md",
+          "source": "docs/users/configuration/auth.md",
+          "bytes": 33144,
+          "sha256": "a1141f102bebb9151ec8ba88a637d93fffefcd3c3837f7e72c562d0e79ffc8aa",
+          "upstreamSha256": "15a9ecb740139576eb9ac9def0ec6c4b098ba60bf847b3d34d466095c79e28f6",
+          "upstreamBytes": 32963
+        },
+        {
+          "path": "docs/configuration/model-providers.md",
+          "source": "docs/users/configuration/model-providers.md",
+          "bytes": 76895,
+          "sha256": "b2808532d5f167bd456409ccc80eddf43e9eeb6feca173c94639f5c25b5c59d8",
+          "upstreamSha256": "a7969e53e94eada5a1fc0f1abaafb7c7955fd7b9102f32f054bccc842b1a3505",
+          "upstreamBytes": 76874
+        },
+        {
+          "path": "docs/configuration/qwen-ignore.md",
+          "source": "docs/users/configuration/qwen-ignore.md",
+          "bytes": 3042,
+          "sha256": "a6df68cfe645c777a7ba28b68f229ff8bf809d5ce4a28910d7048e11bd2154f8"
+        },
+        {
+          "path": "docs/configuration/settings.md",
+          "source": "docs/users/configuration/settings.md",
+          "bytes": 404965,
+          "sha256": "cd1a387d81958f4a4cb1f8dfb66de80b2fa1383a29fd6f0e2c4bdb002f533e90",
+          "upstreamSha256": "a07cf77ef37b010c6c925b5b151a6c3a46d59b6b8f6a7355cbc327f8fb0d8a39",
+          "upstreamBytes": 404856
+        },
+        {
+          "path": "docs/configuration/themes.md",
+          "source": "docs/users/configuration/themes.md",
+          "bytes": 10264,
+          "sha256": "e135ab9326386e65e6936e771a794a70f19a4a8cfee89a4612d322fe53bf8f00"
+        },
+        {
+          "path": "docs/configuration/trusted-folders.md",
+          "source": "docs/users/configuration/trusted-folders.md",
+          "bytes": 6525,
+          "sha256": "f68d17dad252a6d6124a6b2cd29c493e2e300d9de2e4c45fe6992a6c99774b12"
+        },
+        {
+          "path": "docs/conversations-recovery.md",
+          "source": "docs/users/conversations-recovery.md",
+          "bytes": 6652,
+          "sha256": "6ac509c21894a9230a186439b0b0d86595173f3db4cd97aa86237b04cd090134"
+        },
+        {
+          "path": "docs/extension/agent-plugins.md",
+          "source": "docs/users/extension/agent-plugins.md",
+          "bytes": 2365,
+          "sha256": "fb91555f2d5c842f12e4f72d36d6dcfc4b4d41b17f40d432b69f5eea44eccc5f"
+        },
+        {
+          "path": "docs/extension/extension-releasing.md",
+          "source": "docs/users/extension/extension-releasing.md",
+          "bytes": 10403,
+          "sha256": "f44d8752dbcb76e7a731f277a9e922ca8a736e3da82e749511abef0a0bf4bdb8"
+        },
+        {
+          "path": "docs/extension/getting-started-extensions.md",
+          "source": "docs/users/extension/getting-started-extensions.md",
+          "bytes": 11678,
+          "sha256": "ac23a832e91e9b7f062723108ca0bf3d2889418e23f43adef454d38624896d10"
+        },
+        {
+          "path": "docs/extension/introduction.md",
+          "source": "docs/users/extension/introduction.md",
+          "bytes": 28416,
+          "sha256": "53ed817d2b3861a14fb18319fb8283b241e4b23b27b197cbf75270539125e198"
+        },
+        {
+          "path": "docs/extension/mods.md",
+          "source": "docs/users/extension/mods.md",
+          "bytes": 59603,
+          "sha256": "2a12c19b7d2b988b441b68c8cd3bb8ff04170e28428ed1c65560369518d03610"
+        },
+        {
+          "path": "docs/features/agent-board.md",
+          "source": "docs/users/features/agent-board.md",
+          "bytes": 3437,
+          "sha256": "8cea5913202acba6173db2cc32cc5ddeeb410f4ad45108882efc8fdc6cab89ad"
+        },
+        {
+          "path": "docs/features/approval-mode.md",
+          "source": "docs/users/features/approval-mode.md",
+          "bytes": 15241,
+          "sha256": "27b57a1f1408d6810b0531c7fe9fee42622d3a5fbd37bb3d11835640a4040fd2"
+        },
+        {
+          "path": "docs/features/arena.md",
+          "source": "docs/users/features/arena.md",
+          "bytes": 13045,
+          "sha256": "461f5b515ea4520e44250fa74e338ab9b5649975eb6019674b8c371214d4a5e2"
+        },
+        {
+          "path": "docs/features/auto-mode.md",
+          "source": "docs/users/features/auto-mode.md",
+          "bytes": 16043,
+          "sha256": "415856ec5dade2896ca965b344865811ed9afb672e2b8a77f4ca8b173399bd82"
+        },
+        {
+          "path": "docs/features/autofix-pr.md",
+          "source": "docs/users/features/autofix-pr.md",
+          "bytes": 16523,
+          "sha256": "ef92beb1d65ea7e0866cd4df0c0b1d4400b4dcbeb61cb8661318aceedfb077bb"
+        },
+        {
+          "path": "docs/features/batch.md",
+          "source": "docs/users/features/batch.md",
+          "bytes": 9004,
+          "sha256": "1b2d98fd8968fd13471ddd6e82894497e53d8547d7d448fce7ffdacd1352d0f1"
+        },
+        {
+          "path": "docs/features/browser-use.md",
+          "source": "docs/users/features/browser-use.md",
+          "bytes": 2108,
+          "sha256": "47a2c751d514b450aaf62769ef737f999ec1c806824125b821d9ce59ad47d36b"
+        },
+        {
+          "path": "docs/features/channels/dingtalk.md",
+          "source": "docs/users/features/channels/dingtalk.md",
+          "bytes": 16218,
+          "sha256": "323305f53704939177ff3f630e04a18bce22ce2fa099964316790808d0c8a438",
+          "upstreamSha256": "f79bb271c6923b30cfe7a9a120ed71e988a105dc75c5b28283e7d0ec6b745a73",
+          "upstreamBytes": 16169
+        },
+        {
+          "path": "docs/features/channels/dws.md",
+          "source": "docs/users/features/channels/dws.md",
+          "bytes": 10822,
+          "sha256": "91acc196029890b1c30d6c5384ee22c43fe9b6926b7de56ffc10c8820965e06f",
+          "upstreamSha256": "6a29871b94214829ee0b814661b4f2620801771416fb817132cb60cfb411ee39",
+          "upstreamBytes": 10812
+        },
+        {
+          "path": "docs/features/channels/email.md",
+          "source": "docs/users/features/channels/email.md",
+          "bytes": 6904,
+          "sha256": "4e1ca2be5a57552668bd5b41e6d7a41286bab3f82fe2698b1d06ae41c6db22bd"
+        },
+        {
+          "path": "docs/features/channels/feishu.md",
+          "source": "docs/users/features/channels/feishu.md",
+          "bytes": 7676,
+          "sha256": "7bd1480aeac72a388edab4f4197799dd7b83826cf5773626caff66458c80472b",
+          "upstreamSha256": "a0a84accb2ffdf144768dc8a27a03a6632970eb77689cc44e585f164dd378c73",
+          "upstreamBytes": 7542
+        },
+        {
+          "path": "docs/features/channels/github.md",
+          "source": "docs/users/features/channels/github.md",
+          "bytes": 61656,
+          "sha256": "59a38bcd2b1686cb457acae7c1beff4360ecc77ae66040a9c0c191be3581acf8"
+        },
+        {
+          "path": "docs/features/channels/gitlab.md",
+          "source": "docs/users/features/channels/gitlab.md",
+          "bytes": 10851,
+          "sha256": "aab8745448495ac3a2c243d92e08fceae9e57c4b2d46586d10ebc9eee26c5da8"
+        },
+        {
+          "path": "docs/features/channels/overview.md",
+          "source": "docs/users/features/channels/overview.md",
+          "bytes": 57276,
+          "sha256": "165c2c88d5dbd76951aac3279d2d7c78c787bc7e8479e0eaaa0bb1af8bf3b93c",
+          "upstreamSha256": "c787324602b982aaa5f9f0569856e7e2a030a9b27a7b11c641fa8350dbfc298c",
+          "upstreamBytes": 56986
+        },
+        {
+          "path": "docs/features/channels/plugins.md",
+          "source": "docs/users/features/channels/plugins.md",
+          "bytes": 4517,
+          "sha256": "e85afd6b406f9e9f6392597577ab02421197ddcf72c5161be648e66c38cb0c2a"
+        },
+        {
+          "path": "docs/features/channels/qqbot.md",
+          "source": "docs/users/features/channels/qqbot.md",
+          "bytes": 34998,
+          "sha256": "b5a03e4d59366c4b50d83a1e192addad5a1e21b61f9e800d7420b98ab14c53fc",
+          "upstreamSha256": "7d1cc347ff6ba5577030ebfe8f4aeca1f6bdcfe34728089e29af51c57c7d61f9",
+          "upstreamBytes": 34969
+        },
+        {
+          "path": "docs/features/channels/telegram.md",
+          "source": "docs/users/features/channels/telegram.md",
+          "bytes": 5297,
+          "sha256": "1dfd14b89f62dc68d059f8609c0b86cefad604ce7d2ee70872a5ddb807af9b90"
+        },
+        {
+          "path": "docs/features/channels/wecom-callback.md",
+          "source": "docs/users/features/channels/wecom-callback.md",
+          "bytes": 5169,
+          "sha256": "fa537b34b9b56e192244e6cd8ff4e811d3c3a51e86b53791ee087d6c83f0a7f7",
+          "upstreamSha256": "6e39115d3681d10339fb81fe57d8a165e9afc54c3ad1948ea498a935ee5b0fc3",
+          "upstreamBytes": 5147
+        },
+        {
+          "path": "docs/features/channels/wecom.md",
+          "source": "docs/users/features/channels/wecom.md",
+          "bytes": 5258,
+          "sha256": "2d31f7b4503bc1c079045f98c20c87a8c435098116f5a064de8e8b26cb6cc46b",
+          "upstreamSha256": "7859054ae36ab3aef5400b2b8cf6e79637ce38d3540cc08f5b4cd6e8dd0d9483",
+          "upstreamBytes": 5251
+        },
+        {
+          "path": "docs/features/channels/weixin.md",
+          "source": "docs/users/features/channels/weixin.md",
+          "bytes": 4466,
+          "sha256": "4db117bec471fcdb943ed57e643e79531759cb81a6005129274299d16614de7d"
+        },
+        {
+          "path": "docs/features/code-review.md",
+          "source": "docs/users/features/code-review.md",
+          "bytes": 76599,
+          "sha256": "953fd256e64e3459f69f3203b694baf8646687ce13c8d4f2a1466f04012816f9"
+        },
+        {
+          "path": "docs/features/commands.md",
+          "source": "docs/users/features/commands.md",
+          "bytes": 79791,
+          "sha256": "5ddee19fa713a95f7d85ca9b8c92e461a32a750f7cb8c54eb54f61f90316b6e4"
+        },
+        {
+          "path": "docs/features/computer-use.md",
+          "source": "docs/users/features/computer-use.md",
+          "bytes": 8060,
+          "sha256": "c504ac419b0a7de555196069cf158cc530b725d456d24c1a2033c5621d446465"
+        },
+        {
+          "path": "docs/features/context-cost.md",
+          "source": "docs/users/features/context-cost.md",
+          "bytes": 12444,
+          "sha256": "0f35f288fa1c1531148a173df3cfd8238c6ede67707567a46e74f121ef0658a7"
+        },
+        {
+          "path": "docs/features/cross-session-protocol.md",
+          "source": "docs/users/features/cross-session-protocol.md",
+          "bytes": 25039,
+          "sha256": "9a67011e22695afc8fca189ce9216740c8971f20ae783047cd18c5b64e4dc77a"
+        },
+        {
+          "path": "docs/features/dual-output.md",
+          "source": "docs/users/features/dual-output.md",
+          "bytes": 22939,
+          "sha256": "d442ef62a441d40512f894afafbab372aa1506927da02a54b0e7be44e437de7c"
+        },
+        {
+          "path": "docs/features/file-changed-hooks.md",
+          "source": "docs/users/features/file-changed-hooks.md",
+          "bytes": 7618,
+          "sha256": "5caf1e8bf9bdf5ebdd54a20d7cf83864fee5a99655b672f8a91af8880dd0a3fd",
+          "upstreamSha256": "e9fe137fc4641a9bed0f7665fd6b56cb10246ff8cbbcf70e0c9f6c6c23148cde",
+          "upstreamBytes": 7621
+        },
+        {
+          "path": "docs/features/file-changed-hooks.zh-CN.md",
+          "source": "docs/users/features/file-changed-hooks.zh-CN.md",
+          "bytes": 9396,
+          "sha256": "3a8f4a3f097c8b59f17f205dae665e673d301ee2403c4e10878bfc5fd225dd52",
+          "upstreamSha256": "7d6e44fd849167607a5bde6f0de9afe458b2924ed09bb520ef85b1d86cc33554",
+          "upstreamBytes": 6937
+        },
+        {
+          "path": "docs/features/followup-suggestions.md",
+          "source": "docs/users/features/followup-suggestions.md",
+          "bytes": 7486,
+          "sha256": "a571e2de23ea1eb66972c1992f393262ba4a826ef67de99c6fd03648cef542d9"
+        },
+        {
+          "path": "docs/features/goals.md",
+          "source": "docs/users/features/goals.md",
+          "bytes": 18879,
+          "sha256": "5c96870502d5660fd3f257c021779cfd4c032cb69416aba4f573cf001d418aac"
+        },
+        {
+          "path": "docs/features/headless.md",
+          "source": "docs/users/features/headless.md",
+          "bytes": 36188,
+          "sha256": "f8714d4809d46c34d44f5810f1f28e5e1b6257148f18f10ff0bbdd8160b874e7"
+        },
+        {
+          "path": "docs/features/hooks.md",
+          "source": "docs/users/features/hooks.md",
+          "bytes": 105235,
+          "sha256": "a31711c55732c5ee28ae4a792876daac316a39432793c23d50a0d812beb83613"
+        },
+        {
+          "path": "docs/features/language.md",
+          "source": "docs/users/features/language.md",
+          "bytes": 9419,
+          "sha256": "91e7eec557a472176e83c1fbbe56c6864d6581a19ee974abf142f666f6418a10",
+          "upstreamSha256": "0dee8309b6c724d4b27e4ff1e16380e5f8ee79d5df96ad2ecc536bb3e388490d",
+          "upstreamBytes": 8522
+        },
+        {
+          "path": "docs/features/lsp.md",
+          "source": "docs/users/features/lsp.md",
+          "bytes": 19441,
+          "sha256": "0e8c4ffe59ad79879defabee257d1f8f84f4f77b2b5cd5df06ff3590b482c752"
+        },
+        {
+          "path": "docs/features/markdown-rendering.md",
+          "source": "docs/users/features/markdown-rendering.md",
+          "bytes": 8857,
+          "sha256": "f8dca6fdf603cfcd4d1ea884bb209ea816310968fa4764f7ab20f6c54f67fe13"
+        },
+        {
+          "path": "docs/features/mcp.md",
+          "source": "docs/users/features/mcp.md",
+          "bytes": 28576,
+          "sha256": "8d17d72914e37de84e25df8b53ac29ff9471ce7002c6812b6eea2bb0c0645597"
+        },
+        {
+          "path": "docs/features/mem0.md",
+          "source": "docs/users/features/mem0.md",
+          "bytes": 5324,
+          "sha256": "0019d32442b1844ddfb1e4e0d4400c318558be22234ba9a0c7c8485cfa415bff"
+        },
+        {
+          "path": "docs/features/memory.md",
+          "source": "docs/users/features/memory.md",
+          "bytes": 22142,
+          "sha256": "2322f24a5e86fb86586bb25951936d4cec6dc804fb5eff535ad1158de8175c5f"
+        },
+        {
+          "path": "docs/features/multi-agent-coordination.md",
+          "source": "docs/users/features/multi-agent-coordination.md",
+          "bytes": 2924,
+          "sha256": "cfe915d06259189f0e93c324fb9b12e52b9302ec65005bc8814eed863bcde647"
+        },
+        {
+          "path": "docs/features/omni-fixed-policies-preset.json",
+          "source": "docs/users/features/omni-fixed-policies-preset.json",
+          "bytes": 11973,
+          "sha256": "4dd4ad166eb9d0131c2ae2898c7eb9581534a0db17eb2b2b00d28bdfa5c907bc",
+          "upstreamSha256": "801105303cbcb2e0d4fdee1ac7bb3e5f6fd53b468db7c6f09514679b12824a3d",
+          "upstreamBytes": 10457
+        },
+        {
+          "path": "docs/features/omni-media-policies.md",
+          "source": "docs/users/features/omni-media-policies.md",
+          "bytes": 39126,
+          "sha256": "ee32b1677a8fddadda864842aef0c5b1bd73323f3b6f2d4b630afe00f47af164",
+          "upstreamSha256": "7ad250900aa7389626d9bc8499ffc3432278f4a07f905fc635db87bdafcaff7d",
+          "upstreamBytes": 32204
+        },
+        {
+          "path": "docs/features/output-styles.md",
+          "source": "docs/users/features/output-styles.md",
+          "bytes": 6589,
+          "sha256": "a82de0e604823eb5b6f20f349654c5bed20f5ad703c977c2d2950804eedab2d2"
+        },
+        {
+          "path": "docs/features/rules.md",
+          "source": "docs/users/features/rules.md",
+          "bytes": 5285,
+          "sha256": "c402d12695d2bad24e0325272d508629597ce84edc851243350b0d126129889b"
+        },
+        {
+          "path": "docs/features/sandbox.md",
+          "source": "docs/users/features/sandbox.md",
+          "bytes": 17891,
+          "sha256": "57362261766c8f7ddf545342c32e0d9c07ea27449b8b5ad9b92b7911ed43fc8f"
+        },
+        {
+          "path": "docs/features/scheduled-tasks.md",
+          "source": "docs/users/features/scheduled-tasks.md",
+          "bytes": 15209,
+          "sha256": "8b89223f70a5a058fbc1f073a06b01f5365aa7d6e35174a3084667a4178293c4"
+        },
+        {
+          "path": "docs/features/session-overview.md",
+          "source": "docs/users/features/session-overview.md",
+          "bytes": 1424,
+          "sha256": "c7cbbaf29fe9ddedb9e5127f7db27d240729418a56b0bcdaf56c4c59546a93dd"
+        },
+        {
+          "path": "docs/features/skills.md",
+          "source": "docs/users/features/skills.md",
+          "bytes": 26366,
+          "sha256": "f12537a2655aff735f0011d43d08f7e7d1d288725e0cecfd62a7265dd1e9df1a"
+        },
+        {
+          "path": "docs/features/status-line.md",
+          "source": "docs/users/features/status-line.md",
+          "bytes": 25343,
+          "sha256": "df830c69452c77db6ed307c5d48259f755938da5a24f9ff9ad2b355b5d1e60ca"
+        },
+        {
+          "path": "docs/features/structured-output.md",
+          "source": "docs/users/features/structured-output.md",
+          "bytes": 16742,
+          "sha256": "e85a70e764c62341c7f735d93e075aa32676ff243ee907b7bad5534d579803e1"
+        },
+        {
+          "path": "docs/features/sub-agents.md",
+          "source": "docs/users/features/sub-agents.md",
+          "bytes": 42821,
+          "sha256": "0f118fc8d5eedf7c0beee2c93f33aa6953306bc7a9960db232a2857b5bbe3570"
+        },
+        {
+          "path": "docs/features/terminal-images.md",
+          "source": "docs/users/features/terminal-images.md",
+          "bytes": 2814,
+          "sha256": "c1783b89476441938addc26f2aaa8e64b7056d10c5609596d1ff60dc020d0801"
+        },
+        {
+          "path": "docs/features/tips.md",
+          "source": "docs/users/features/tips.md",
+          "bytes": 2252,
+          "sha256": "7ec474aa2be18fa954322219683fa847a02fc06601946ebba043ea9fe38240b0"
+        },
+        {
+          "path": "docs/features/token-caching.md",
+          "source": "docs/users/features/token-caching.md",
+          "bytes": 1593,
+          "sha256": "f42d3ff928b57c7da657e25f1aed127295684a6db6b72ad7c726d904dc91a374"
+        },
+        {
+          "path": "docs/features/tool-use-summaries.md",
+          "source": "docs/users/features/tool-use-summaries.md",
+          "bytes": 10505,
+          "sha256": "811aaeb5a4c3eca6ead84e8ff6d6a2a7208c73ca314346c51253846ad3ddac37"
+        },
+        {
+          "path": "docs/features/worktree.md",
+          "source": "docs/users/features/worktree.md",
+          "bytes": 26816,
+          "sha256": "11388dd2d2b58f31857e7cea74e7cc15ef1fd834082ea5513001bf97deb19f26"
+        },
+        {
+          "path": "docs/hosted-workspace-recovery.md",
+          "source": "docs/users/hosted-workspace-recovery.md",
+          "bytes": 6278,
+          "sha256": "2151b8da0c5954e4888d8948fc6b9d5b870b5e81d60e4ba83627b4479e0b57d3",
+          "upstreamSha256": "196c90513eb3b257e4c34bc96b39abf6207cedf8c11e9f2e71f8bf76a469bc55",
+          "upstreamBytes": 6281
+        },
+        {
+          "path": "docs/hosted-workspace-recovery.zh-CN.md",
+          "source": "docs/users/hosted-workspace-recovery.zh-CN.md",
+          "bytes": 7771,
+          "sha256": "a56d5171e933c0f0a36893593ec0c6b38d875ec2bf834c6828daef0248c45260",
+          "upstreamSha256": "a6a057f652c9338bb7090980cf0c3451562d4e00dce608e22d4c85fe05acbd2c",
+          "upstreamBytes": 5641
+        },
+        {
+          "path": "docs/ide-integration/ide-companion-spec.md",
+          "source": "docs/users/ide-integration/ide-companion-spec.md",
+          "bytes": 10169,
+          "sha256": "3192d9835f79fbb7b5daabdf3a8905614d2458d8573c3a903258f0136a26af0d"
+        },
+        {
+          "path": "docs/ide-integration/ide-integration.md",
+          "source": "docs/users/ide-integration/ide-integration.md",
+          "bytes": 7892,
+          "sha256": "fe0e64c04ae51e6dfa41ad50a131df9d3e6a187f0d0888fcbfc5bdff74171f94"
+        },
+        {
+          "path": "docs/integration-github-action.md",
+          "source": "docs/users/integration-github-action.md",
+          "bytes": 12504,
+          "sha256": "1ab917b1306d1de83469c3fc69f93f12b145695e59c313904181a99677fdc621"
+        },
+        {
+          "path": "docs/integration-jetbrains.md",
+          "source": "docs/users/integration-jetbrains.md",
+          "bytes": 2897,
+          "sha256": "f8c9045cd9b218a517d4f93f5e7ba393f3b6a26ffa20285f360d3f63ffbf5554"
+        },
+        {
+          "path": "docs/integration-vscode.md",
+          "source": "docs/users/integration-vscode.md",
+          "bytes": 1482,
+          "sha256": "02a56faa38864b1cbb47b07a171910f0cfa290b274cabe93c9d6eac3757b9c52"
+        },
+        {
+          "path": "docs/integration-zed.md",
+          "source": "docs/users/integration-zed.md",
+          "bytes": 2294,
+          "sha256": "83adc0daec7dbb0aec246a4e6bc8d9d2b0edde826a77a1a77f05e98350b4ed50"
+        },
+        {
+          "path": "docs/managed-agent-configuration-reference.md",
+          "source": "docs/users/managed-agent-configuration-reference.md",
+          "bytes": 89563,
+          "sha256": "0b3c75f14e8bab2ee1c77de353d6d88bc4dce1562ee7fb20f91006a83da754b6",
+          "upstreamSha256": "e62447c9d21c0784d565701d43ab4abb467a4b501e61cfc0d790176f9b77df2f",
+          "upstreamBytes": 89566
+        },
+        {
+          "path": "docs/managed-agent-configuration-reference.zh-CN.md",
+          "source": "docs/users/managed-agent-configuration-reference.zh-CN.md",
+          "bytes": 112453,
+          "sha256": "8100d23896cdb764f5ec85eb0eaae45a8d99ad13b3691cdebccfc76a0e7cf430",
+          "upstreamSha256": "80c0af09755b79d06fbb1921f7cd67eb0585c5e38926c97c40ca478544b62979",
+          "upstreamBytes": 87898
+        },
+        {
+          "path": "docs/managed-agent-reference-deployment.md",
+          "source": "docs/users/managed-agent-reference-deployment.md",
+          "bytes": 44532,
+          "sha256": "1287f8cbf5fc7fbf406d473a7c6b8cdf19062d59bf2754013156e1384233e880",
+          "upstreamSha256": "69ec68208ec19902b22ca14977514a900b23d2626067e8311019ca9c6e02238d",
+          "upstreamBytes": 44535
+        },
+        {
+          "path": "docs/managed-agent-reference-deployment.zh-CN.md",
+          "source": "docs/users/managed-agent-reference-deployment.zh-CN.md",
+          "bytes": 56763,
+          "sha256": "f33ae3a78863a4b8053b226512046b9f45e3dbecb0ac231029472bdba954a04a",
+          "upstreamSha256": "6bded943f49402827d6e12e1ba6758cbd00a15f915db224d3d490b8c243374ef",
+          "upstreamBytes": 43588
+        },
+        {
+          "path": "docs/managed-local-serve.md",
+          "source": "docs/users/managed-local-serve.md",
+          "bytes": 15336,
+          "sha256": "ad340cce329b5644ea395cb5e507d49d560cfda660847c3b8c4365845a436268",
+          "upstreamSha256": "8702e52a19b88149d3d88a2f3f433a2bb0844a0f0221d45e57bc9f49cc978fb5",
+          "upstreamBytes": 15339
+        },
+        {
+          "path": "docs/managed-local-serve.zh-CN.md",
+          "source": "docs/users/managed-local-serve.zh-CN.md",
+          "bytes": 19397,
+          "sha256": "a0f6ec7a3b877753b6039ab548cb2929cb8200868a78e274450029a52d4bb664",
+          "upstreamSha256": "4537b637dade410d7e117247f3f5517da88172218325dbd2ad80a55bdbc4baf7",
+          "upstreamBytes": 13619
+        },
+        {
+          "path": "docs/managed-session-worktrees.md",
+          "source": "docs/users/managed-session-worktrees.md",
+          "bytes": 3254,
+          "sha256": "be1d95acfa6166359a397fb768854a4d969e620fb2c132bcb7d155d385defc10",
+          "upstreamSha256": "7a511049c44d83a330e1b09af336b4d5a5bbe6501f4fbe4d35c687745af8c2e2",
+          "upstreamBytes": 3257
+        },
+        {
+          "path": "docs/managed-session-worktrees.zh-CN.md",
+          "source": "docs/users/managed-session-worktrees.zh-CN.md",
+          "bytes": 4337,
+          "sha256": "ffaa8acd5bfbae9d40aa0a7ff62ae0a8a16aa0bf3b0fa7b6fa8974e64c02cbac",
+          "upstreamSha256": "3e15b71e2cb84e5d51c81d61222bcfb6a6325296dfbe4b501b4fac97063cc0a8",
+          "upstreamBytes": 2875
+        },
+        {
+          "path": "docs/overview.md",
+          "source": "docs/users/overview.md",
+          "bytes": 6014,
+          "sha256": "643fb34374f1eff70001a9c5d4f2c89b8a0411e05a607a98009ff96f2133f8bf"
+        },
+        {
+          "path": "docs/quickstart.md",
+          "source": "docs/users/quickstart.md",
+          "bytes": 10492,
+          "sha256": "bf7b5b36f74176e8794b87083f956a849591b288913f838057700b381d3092f6",
+          "upstreamSha256": "36007e04b3809e196c7a3381ab173ba08fc20e0050179172852186ae327fa766",
+          "upstreamBytes": 10487
+        },
+        {
+          "path": "docs/qwen-serve-deploy-local.md",
+          "source": "docs/users/qwen-serve-deploy-local.md",
+          "bytes": 18094,
+          "sha256": "0bdcc6993893292342796bdaf3abbac679270f34f765c9d56bda8cbffc37043b"
+        },
+        {
+          "path": "docs/qwen-serve.md",
+          "source": "docs/users/qwen-serve.md",
+          "bytes": 231609,
+          "sha256": "7f01be5df545f8784a7886e66408de23454d42b55039889d0c5930edb134ab99"
+        },
+        {
+          "path": "docs/reference/keyboard-shortcuts.md",
+          "source": "docs/users/reference/keyboard-shortcuts.md",
+          "bytes": 27006,
+          "sha256": "da3bdd28793012c9bf75ea46192d949de970338aa28c95b5d1262131d1912b15"
+        },
+        {
+          "path": "docs/support/tos-privacy.md",
+          "source": "docs/users/support/tos-privacy.md",
+          "bytes": 13603,
+          "sha256": "470905982ddbd3a511853ddf679aa384a52fc80695f50490e946d25db1f83164",
+          "upstreamSha256": "b5315a07ff11520fcf814e753afa86a4fb8bc85215d30eb372df4b7eb618c864",
+          "upstreamBytes": 13583
+        },
+        {
+          "path": "docs/support/troubleshooting.md",
+          "source": "docs/users/support/troubleshooting.md",
+          "bytes": 16747,
+          "sha256": "bc77ca6f2d16a7d75937d8ae0f8f6b436c5032284dc9c915208d2be85e8e5946"
+        },
+        {
+          "path": "docs/support/Uninstall.md",
+          "source": "docs/users/support/Uninstall.md",
+          "bytes": 1797,
+          "sha256": "110c6c2c39fe5565d428e120968484f48d5ca7af4b8939f56466517149f8c62c"
+        },
+        {
+          "path": "docs/workflow-intent.md",
+          "source": "docs/users/workflow-intent.md",
+          "bytes": 2933,
+          "sha256": "705f915212eff4239d81850099c02f86f7694e93d1b651d42f67422a3d05f9cd",
+          "upstreamSha256": "8333b2487c5eb91399068c6cb3445caa34b2ff4ef738cf29b4a379bb413edc36",
+          "upstreamBytes": 2936
+        },
+        {
+          "path": "docs/workflow-intent.zh-CN.md",
+          "source": "docs/users/workflow-intent.zh-CN.md",
+          "bytes": 3954,
+          "sha256": "86c05343e4d82f3a75b448bcb9206e9ebdcc3e04b77e51c7dc005dd29fb3a5e4",
+          "upstreamSha256": "013a06ec79e54d8fbefa33b5333f7159c5f15b24847fca9ec45be97bfbf5b3ed",
+          "upstreamBytes": 2855
+        },
+        {
+          "path": "docs/workflow-mode.md",
+          "source": "docs/users/workflow-mode.md",
+          "bytes": 7098,
+          "sha256": "3d9f4ce6f0fcdfd93e280afcd96ab37d4175174b4cd309c599f4a091a52065ca",
+          "upstreamSha256": "da9147c5ac82d0e2c12183d57c94f013e79676829846fa9eff98b6790fbc4cf8",
+          "upstreamBytes": 7101
+        },
+        {
+          "path": "docs/workflow-mode.zh-CN.md",
+          "source": "docs/users/workflow-mode.zh-CN.md",
+          "bytes": 9193,
+          "sha256": "df21c67413bcab6162ee920b26a17a6ec4ce9f9bfcd80b7f7c45bc005c8b6ad0",
+          "upstreamSha256": "5c8e5e933f65e70d5f4b828a7a0d978f7727ee2807140fcdc8e142d7be73de94",
+          "upstreamBytes": 6318
+        },
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/qc-helper/SKILL.md",
+          "bytes": 11702,
+          "sha256": "b67b6681660f4646056c07b5e719c02eea8065d1a5ee9162381efd1d5cda1d1a"
+        }
+      ],
+      "upstreamSkillSha256": "b67b6681660f4646056c07b5e719c02eea8065d1a5ee9162381efd1d5cda1d1a",
+      "upstreamTreeSha256": "c959482d357a8d0e1a1bdbe6905b0a4ff121668eb3c6cbc502be13dcc97c2f6d",
+      "upstreamTotalBytes": 2433098
+    },
+    {
+      "name": "review",
+      "description": "Review changed code for correctness, security, code quality, and performance. Use when the user asks to review code changes, a PR, or specific files. Invoke with `/review`, `/review <pr-number>`, `/review <file-path>`, `/review <pr-number> --comment` to post inline comments on the PR, `/review --fix` to apply the findings to your working tree, or `/review <pr-number> --resume` to continue an interrupted review of that PR at an unmoved head (a re-review after new commits is a plain `/review <pr-number>`). Add `--effort low|medium|high` to trade depth for speed (defaults to high for PRs, medium for local changes). Add `--topology minimal` to run the single-pass A/B comparison arm instead of the pipeline.",
+      "source": "packages/core/src/skills/bundled/review",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "41bab5269701f4d02f0a03b9da8c6a6ae92c8b3369b9bf2a500d869d50243d9f",
+      "treeSha256": "a7ff3d72dec546b98cfc673b0bb5c7ffe687d573066c682307f37de19d426394",
+      "fileCount": 4,
+      "totalBytes": 526106,
+      "frontmatter": {
+        "allowedTools": [
+          "task",
+          "workflow",
+          "run_shell_command",
+          "grep_search",
+          "read_file",
+          "write_file",
+          "edit",
+          "glob",
+          "record_artifact",
+          "report_findings"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "[pr-number|file-path] [--effort low|medium|high] [--severity-floor critical|suggestion] [--topology minimal] [--comment] [--fix] [--resume]"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "task",
+          "workflow",
+          "run_shell_command",
+          "grep_search",
+          "read_file",
+          "write_file",
+          "edit",
+          "glob",
+          "record_artifact",
+          "report_findings"
+        ],
+        "runtime": [
+          "native deterministic review helper pipeline, review-agent definition, workflow/subagent orchestration and report schemas",
+          "session-private verbatim invocation/authorization record, coverage/certification and guarded public writes"
+        ],
+        "cliHelpers": [
+          "ab-drive",
+          "agent-prompt",
+          "base-tree",
+          "build-test",
+          "cache-commit",
+          "capture-local",
+          "capture-tui",
+          "check-coverage",
+          "cleanup",
+          "comment-body",
+          "comment-status",
+          "compose-review",
+          "cost-ledger",
+          "dedup-candidates",
+          "drive",
+          "emit-workflow",
+          "extract-step",
+          "fetch-diff",
+          "fetch-pr",
+          "findings",
+          "fix-delta",
+          "issue-context",
+          "load-rules",
+          "match-remote",
+          "meta",
+          "mock-provider",
+          "parse-args",
+          "plan-diff",
+          "pr-context",
+          "presubmit",
+          "publish-assets",
+          "recover-findings",
+          "repo-context",
+          "resolve-anchors",
+          "revert-hunk",
+          "run",
+          "save-artifact",
+          "scratch-tree",
+          "script-lint",
+          "submit",
+          "test-delta",
+          "test-efficacy",
+          "test-plan",
+          "watch-repo"
+        ]
+      },
+      "files": [
+        {
+          "path": "references/aone.md",
+          "source": "packages/core/src/skills/bundled/review/references/aone.md",
+          "bytes": 8231,
+          "sha256": "58a946fe92e6d0a09da6c45372861b2ec2ae41007220c133385dbecde2de87c7"
+        },
+        {
+          "path": "references/persistence.md",
+          "source": "packages/core/src/skills/bundled/review/references/persistence.md",
+          "bytes": 30275,
+          "sha256": "0b8698ddb117fcd74148f1e6b4b2fb2b966fc44bf9380101a2dd58a6853eec44",
+          "upstreamSha256": "63ada0fedad995acb6af23b1e49ad67d49d5f17449e272fe4e997fedd0838814",
+          "upstreamBytes": 30137
+        },
+        {
+          "path": "references/posting.md",
+          "source": "packages/core/src/skills/bundled/review/references/posting.md",
+          "bytes": 72900,
+          "sha256": "37d6b4890e9bcd30b6c641a1851ee0d7ae26677c3b43460cd3b19021fbabcd23",
+          "upstreamSha256": "74e268546963c551dddb6cf72fe351e6eb02331638ec5e893e6c20ebe704f64c",
+          "upstreamBytes": 73184
+        },
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/review/SKILL.md",
+          "bytes": 414700,
+          "sha256": "41bab5269701f4d02f0a03b9da8c6a6ae92c8b3369b9bf2a500d869d50243d9f",
+          "upstreamSha256": "cfb1e1b2bf76208b470abe6e2b43434fd5d52da7c8a8f83331b992412be70bdc",
+          "upstreamBytes": 415819
+        }
+      ],
+      "upstreamSkillSha256": "cfb1e1b2bf76208b470abe6e2b43434fd5d52da7c8a8f83331b992412be70bdc",
+      "upstreamTreeSha256": "2dda71f1a4378ff31efafcc5a1162e78e485477ea107ede63c0b3e4b4be5d603",
+      "upstreamTotalBytes": 527371
+    },
+    {
+      "name": "simplify",
+      "description": "Review recent code changes for reuse, code quality, and efficiency, then directly apply straightforward cleanup improvements. Use when the user wants a post-implementation cleanup pass, pre-PR polish, or asks to simplify/refine recent changes. Invoke with `/simplify` or `/simplify <focus>`.",
+      "source": "packages/core/src/skills/bundled/simplify",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "739a6293f0c32fe987738bee69ad36a9eef1eb1cb436661698ca80cd669a279a",
+      "treeSha256": "926ed88e3c464475db5017bd155ba75a462410655b97db02da97859a268d641b",
+      "fileCount": 1,
+      "totalBytes": 5246,
+      "frontmatter": {
+        "allowedTools": [
+          "agent",
+          "run_shell_command",
+          "grep_search",
+          "read_file",
+          "write_file",
+          "edit",
+          "glob"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "agent",
+          "run_shell_command",
+          "grep_search",
+          "read_file",
+          "write_file",
+          "edit",
+          "glob"
+        ],
+        "runtime": [
+          "three concurrent read-only foreground reviewers with inline results"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/simplify/SKILL.md",
+          "bytes": 5246,
+          "sha256": "739a6293f0c32fe987738bee69ad36a9eef1eb1cb436661698ca80cd669a279a"
+        }
+      ]
+    },
+    {
+      "name": "stuck",
+      "description": "Diagnose frozen, stuck, or slow Qwen Code sessions on this machine. Scans for problematic processes, high CPU/memory usage, hung subprocesses, and debug logs. Use /stuck or /stuck <PID> to focus on a specific process.",
+      "source": "packages/core/src/skills/bundled/stuck",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "e2132440ee668993a79f51ad8c2d4169fb5b8e33d49c98f1ff4ea0391599e6cd",
+      "treeSha256": "8665b9a678d838a2d5563b6994edd4efca852fc988e5f9f615faf9322882187c",
+      "fileCount": 1,
+      "totalBytes": 12182,
+      "frontmatter": {
+        "allowedTools": [
+          "run_shell_command",
+          "read_file"
+        ],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": "[PID or symptom]"
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "run_shell_command",
+          "read_file"
+        ],
+        "runtime": [
+          "Qwen-specific process matching, runtime sidecars and debug layout; native server diagnosis needs an explicit adapter"
+        ],
+        "externalPrograms": [
+          "ps",
+          "pgrep",
+          "lsof or ss",
+          "sample (macOS, optional)",
+          "Node.js (upstream sidecar reader)"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/stuck/SKILL.md",
+          "bytes": 12182,
+          "sha256": "e2132440ee668993a79f51ad8c2d4169fb5b8e33d49c98f1ff4ea0391599e6cd"
+        }
+      ]
+    },
+    {
+      "name": "workflow-authoring",
+      "description": "Reference for writing a Workflow tool script (script API and gotchas, agent() options, pipeline() vs parallel(), verification and convergence patterns, resume, worked example). Load before authoring a script for a workflow the user already opted into; it does not itself authorize running one.",
+      "source": "packages/core/src/skills/bundled/workflow-authoring",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "b0fb6b662f3c61d63b789ba256440266f118c84d72443ab69204d1029fb39146",
+      "treeSha256": "163006b43473e2f473a63a36f6b01674af9772d55f2b54f9eac21c1ab49230da",
+      "fileCount": 1,
+      "totalBytes": 27834,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "workflow",
+          "agent",
+          "structured_output"
+        ],
+        "runtime": [
+          "deterministic sandbox script API, concurrency/budget limits, worktree policy, schema validation, persistent journals and resume"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/workflow-authoring/SKILL.md",
+          "bytes": 27834,
+          "sha256": "b0fb6b662f3c61d63b789ba256440266f118c84d72443ab69204d1029fb39146"
+        }
+      ]
+    },
+    {
+      "name": "workflow-creator",
+      "description": "Create or update reusable Dynamic Workflow JavaScript files under .qwen/workflows. Use when the user asks to create, save, edit, or reuse a Dynamic Workflow, including requests started from the Web Shell Workflows page.",
+      "source": "packages/core/src/skills/bundled/workflow-creator",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "d6fc99924c94118c192b332763905562c0aaf26d43d6e5c1dc98e9a2fa862faf",
+      "treeSha256": "8521e65a4577f05b0c011a5b83a39b1585e9d90b4bd4c5f0fc742d4aacbbd535",
+      "fileCount": 1,
+      "totalBytes": 3690,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": false,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "read_file",
+          "write_file",
+          "edit",
+          "workflow",
+          "skill"
+        ],
+        "runtime": [
+          "saved JavaScript workflow discovery and slash dispatch, sandbox API and workflow-authoring reference"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/workflow-creator/SKILL.md",
+          "bytes": 3690,
+          "sha256": "d6fc99924c94118c192b332763905562c0aaf26d43d6e5c1dc98e9a2fa862faf"
+        }
+      ]
+    },
+    {
+      "name": "zvec-grep-install",
+      "description": "Install zvec-grep (zg) and connect it to Qwen Code.",
+      "source": "packages/core/src/skills/bundled/zvec-grep-install",
+      "sourceCommit": "79a60bc1e2a2114e953de7e0f5d8f559d82144bf",
+      "skillSha256": "25314b5241bd482d2fe61c16e794123bc92251bde2ec59498a960cc7b418f39f",
+      "treeSha256": "3de9b1900ae4d03df16a44fc1389f0eec2b83e6215e4ab848cedcf9111903786",
+      "fileCount": 1,
+      "totalBytes": 2260,
+      "frontmatter": {
+        "allowedTools": [],
+        "disableModelInvocation": true,
+        "userInvocable": true,
+        "argumentHint": ""
+      },
+      "compatibility": {
+        "status": "native-adapter",
+        "tools": [
+          "run_shell_command",
+          "read_file",
+          "ask_user_question"
+        ],
+        "runtime": [
+          "explicit installation consent, npm/zg availability, Qwen-target settings and managed guidance integration"
+        ],
+        "externalPrograms": [
+          "npm",
+          "zg"
+        ],
+        "cliHelpers": []
+      },
+      "files": [
+        {
+          "path": "SKILL.md",
+          "source": "packages/core/src/skills/bundled/zvec-grep-install/SKILL.md",
+          "bytes": 2260,
+          "sha256": "25314b5241bd482d2fe61c16e794123bc92251bde2ec59498a960cc7b418f39f"
+        }
+      ]
+    }
+  ],
+  "localization": {
+    "language": "ko-KR",
+    "responseLanguages": [
+      "ko",
+      "en"
+    ],
+    "changes": "Han reference text translated into Korean; conflicting review-language instructions replaced with Korean/English rules.",
+    "hashMeaning": "sha256/bytes and skill/tree totals describe current packaged assets. upstream-prefixed fields retain original source hashes and sizes for changed assets.",
+    "modifiedFiles": [
+      "qc-helper/docs/common-workflow.md",
+      "qc-helper/docs/configuration/auth.md",
+      "qc-helper/docs/configuration/model-providers.md",
+      "qc-helper/docs/configuration/settings.md",
+      "qc-helper/docs/features/channels/dingtalk.md",
+      "qc-helper/docs/features/channels/dws.md",
+      "qc-helper/docs/features/channels/feishu.md",
+      "qc-helper/docs/features/channels/overview.md",
+      "qc-helper/docs/features/channels/qqbot.md",
+      "qc-helper/docs/features/channels/wecom-callback.md",
+      "qc-helper/docs/features/channels/wecom.md",
+      "qc-helper/docs/features/file-changed-hooks.md",
+      "qc-helper/docs/features/file-changed-hooks.zh-CN.md",
+      "qc-helper/docs/features/language.md",
+      "qc-helper/docs/features/omni-fixed-policies-preset.json",
+      "qc-helper/docs/features/omni-media-policies.md",
+      "qc-helper/docs/hosted-workspace-recovery.md",
+      "qc-helper/docs/hosted-workspace-recovery.zh-CN.md",
+      "qc-helper/docs/managed-agent-configuration-reference.md",
+      "qc-helper/docs/managed-agent-configuration-reference.zh-CN.md",
+      "qc-helper/docs/managed-agent-reference-deployment.md",
+      "qc-helper/docs/managed-agent-reference-deployment.zh-CN.md",
+      "qc-helper/docs/managed-local-serve.md",
+      "qc-helper/docs/managed-local-serve.zh-CN.md",
+      "qc-helper/docs/managed-session-worktrees.md",
+      "qc-helper/docs/managed-session-worktrees.zh-CN.md",
+      "qc-helper/docs/quickstart.md",
+      "qc-helper/docs/support/tos-privacy.md",
+      "qc-helper/docs/workflow-intent.md",
+      "qc-helper/docs/workflow-intent.zh-CN.md",
+      "qc-helper/docs/workflow-mode.md",
+      "qc-helper/docs/workflow-mode.zh-CN.md",
+      "review/references/persistence.md",
+      "review/references/posting.md",
+      "review/SKILL.md"
+    ]
+  }
+}

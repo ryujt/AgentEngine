@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.chatengine
+workspace
+target
+dist
+logs
+coverage
+*.log
+*.pid
+.DS_Store

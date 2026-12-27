@@ -1,0 +1,47 @@
+name: chatengine-codex
+services:
+  engine:
+    image: local/chatengine-codex:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APT_PACKAGES: ${APT_PACKAGES:-}
+        PYTHON_PACKAGES: ${PYTHON_PACKAGES:-}
+        NPM_PACKAGES: ${NPM_PACKAGES:-}
+    container_name: chatengine-codex
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "127.0.0.1:${CHATENGINE_CODEX_HOST_PORT:-3003}:3003"
+    env_file:
+      - path: .env
+        format: raw
+      - path: .env.docker
+        format: raw
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3003"
+      CHATENGINE_ROOT: /app
+      CHATENGINE_ENV_FILE: /app/.env
+      CHATENGINE_DATA_DIR: /var/lib/chatengine/data
+      CHATENGINE_WORKSPACE: /var/lib/chatengine/workspace
+      CHATENGINE_SKILLS_DIR: /app/skills
+      # The container is the sandbox boundary; Codex's Linux sandbox needs privileges we drop.
+      CHATENGINE_CODEX_SANDBOX: danger-full-access
+    volumes:
+      - data:/var/lib/chatengine/data
+      - workspace:/var/lib/chatengine/workspace
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  data:
+  workspace:
