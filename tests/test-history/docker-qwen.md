@@ -1,0 +1,7 @@
+# Qwen Code Docker verification, 2026-12-09 (KST)
+
+| Run | Command or check | Result |
+| --- | --- | --- |
+| QD01, 10:51 | Inspected port 3002, Compose settings, Docker containers and named volumes at commit `bd9328b`. Compared prior Docker acceptance and [console coverage](console.md). | Port available. Both existing `chatengine-rust` named volumes are retained. A private Docker env file supplies the engine token. The configured provider is Ollama. |
+| QD02, 10:51–10:52 | From `qwen-code/`, `docker compose config --quiet` and `docker compose up -d --build --wait`. | Compose succeeded and waited for a healthy Linux/arm64 release image. `docker inspect chatengine-rust` confirmed image ID prefix `56c6d744e303`, loopback publication on port 3002 and mounts `chatengine-rust_data` and `chatengine-rust_workspace`. |
+| QD03, 10:52–10:53 | Requested `/api/health`, then `/api/settings` with and without the engine token. Posted a synthetic English request to `/api/chat` for the exact reply `QWEN_DOCKER_OK`; parsed the SSE events to termination. | Public health returned HTTP 200, `rust`, `engineReady=true`. Settings returned 401 without the token and 200 with the token. The saved model was `gpt-oss:120b-cloud` on Ollama. The real model returned the exact requested marker. All 15 events parsed; the terminal event reported `completed` with a valid session UUID. The container was left running. |

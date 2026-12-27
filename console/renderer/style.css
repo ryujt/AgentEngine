@@ -1,0 +1,84 @@
+.smartmd-document { line-height: 1.85; color: #273347; overflow-wrap: anywhere; }
+.smartmd-document h1, .smartmd-document h2, .smartmd-document h3 { line-height: 1.4; letter-spacing: -.03em; color: #152431; }
+.smartmd-document h1 { font-size: 2em; margin: .2em 0 .8em; }
+.smartmd-document h2 { font-size: 1.4em; margin: 1.7em 0 .65em; padding-bottom: .35em; border-bottom: 1px solid #e5e9ef; }
+.smartmd-document h3 { font-size: 1.1em; margin: 1.5em 0 .55em; }
+.smartmd-document p { margin: .75em 0; }
+.smartmd-document ul, .smartmd-document ol { padding-left: 1.6em; }
+.smartmd-document li { margin: .25em 0; }
+.smartmd-document .smart-task-checkbox { color: #647e55; margin-right: .2em; user-select: none; }
+.smartmd-document a { color: #087f74; text-decoration: underline; text-underline-offset: 3px; }
+.smartmd-document blockquote { margin: 1em 0; padding: .25em 1.1em; border-left: 3px solid #a4bdb9; color: #697782; }
+.smartmd-document pre { background: #f5f7f9; border: 1px solid #e6eaee; border-radius: 8px; padding: 16px 18px; overflow-x: auto; line-height: 1.65; font-size: .85em; white-space: pre; }
+.smartmd-document code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: #f1f4f6; border-radius: 4px; padding: .12em .3em; }
+.smartmd-document pre code { padding: 0; background: transparent; }
+.smartmd-document table { width: 100%; border-collapse: collapse; font-size: .9em; margin: 1.15em 0; }
+.smartmd-document th, .smartmd-document td { padding: 10px 14px; border: 1px solid #e0e6eb; text-align: left; }
+.smartmd-document th { background: #f5f8f9; font-weight: 600; }
+.smartmd-document hr { margin: 1.8em 0; border: 0; border-top: 1px solid #e5e9ef; }
+.smartmd-document img, .smartmd-document svg { max-width: 100%; height: auto; }
+.smartmd-document .smart-frontmatter { background: #f7f9fa; border: 1px solid #e4e9ed; border-radius: 8px; padding: 12px 18px; font-size: .8em; color: #697782; margin: 0 0 1.4em; }
+.smartmd-document .smart-callout { border-left: 3px solid #5b9ac2; background: #f0f7fb; padding: 12px 18px; margin: 1.2em 0; border-radius: 0 6px 6px 0; }
+.smartmd-document .smart-callout.success { border-color: #3a9c81; background: #f0f8f4; }
+.smartmd-document .smart-callout.warning { border-color: #c79b42; background: #fffbef; }
+.smartmd-document .smart-callout.danger { border-color: #c96c6c; background: #fff4f3; }
+.smartmd-document .smart-callout-title { font-weight: 650; margin-bottom: 4px; }
+.smartmd-document .smart-callout > :first-child { margin-top: 0; }
+.smartmd-document .smart-callout > :last-child { margin-bottom: 0; }
+.smartmd-document .smart-figure { margin: 1.2em 0; text-align: center; }
+.smartmd-document .smart-caption, .smartmd-document .smart-figure-caption { font-size: .85em; color: #6e7c86; margin: 10px 0 4px; }
+.smartmd-document .mermaid, .smartmd-document .jobflow-diagram, .smartmd-document .layout-diagram { margin: 1.5em 0; overflow-x: auto; }
+.smartmd-document .smartmd-render-error { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: .85em; color: #ac5147; }
+
+/* SmartMD form widgets (slots from renderer/form-mask.js, controls from src/forms) */
+.smartmd-document .smartmd-form { margin: 1.3em 0; line-height: 1.5; }
+.smartmd-document .smartmd-form-pending { border: 1px dashed #c9d4dc; border-radius: 10px; padding: 14px 18px; color: #6e7c86; font-size: .9em; background: #f8fafb; }
+.smartmd-document .smartmd-form-error { border: 1px solid #efd2cc; background: #fff6f4; border-radius: 10px; padding: 12px 18px; color: #9c4a3f; font-size: .85em; }
+.smartmd-document .smartmd-form-error-title { font-weight: 650; margin-bottom: 4px; }
+.smartmd-document .smartmd-form-error ul { margin: 0; padding-left: 1.2em; }
+.smartmd-document .smartmd-form-card { border: 1px solid #dfe6ea; border-radius: 12px; padding: 16px 20px; background: #fbfcfd; }
+.smartmd-document .smartmd-form-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.smartmd-document .smartmd-form-title { font-size: 1.05em; color: #152431; }
+.smartmd-document .smartmd-form-status { font-size: .78em; border-radius: 999px; padding: 2px 10px; background: #eef2f5; color: #4c5d6a; }
+.smartmd-document .smartmd-form-status.status-actioned { background: #e8f5ee; color: #26704f; }
+.smartmd-document .smartmd-form-status.status-failed { background: #fdeceb; color: #a34237; }
+.smartmd-document .smartmd-form-status.status-needs-check { background: #fff4dc; color: #8a6420; }
+.smartmd-document .smartmd-form-fields { display: grid; gap: 14px; }
+.smartmd-document .smartmd-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.smartmd-document .smartmd-field-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .88em; font-weight: 600; color: #273347; }
+.smartmd-document .smartmd-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; font-weight: 500; }
+.smartmd-document .smartmd-badge { font-size: .78em; border-radius: 999px; padding: 1px 8px; border: 1px solid #dfe6ea; color: #5d6c78; background: #fff; }
+.smartmd-document .smartmd-badge.source-agent { border-color: #c8dcef; color: #2f6390; background: #f1f7fc; }
+.smartmd-document .smartmd-badge.source-user { border-color: #cfe3d6; color: #2e6b47; background: #f2f9f4; }
+.smartmd-document .smartmd-badge.source-carried { border-color: #e0d6ef; color: #5c4690; background: #f6f2fc; }
+.smartmd-document .smartmd-badge.required { border-color: #f0d9c8; color: #9a5a2b; }
+.smartmd-document .smartmd-badge.invalidated { border-color: #efcfc9; color: #a34237; background: #fff5f3; }
+.smartmd-document .smartmd-field input[type="text"], .smartmd-document .smartmd-field input[type="number"], .smartmd-document .smartmd-field input[type="date"], .smartmd-document .smartmd-field select, .smartmd-document .smartmd-field textarea { width: 100%; max-width: 100%; box-sizing: border-box; border: 1px solid #d5dde3; border-radius: 7px; padding: 8px 10px; font: inherit; font-size: .92em; background: #fff; color: #273347; }
+.smartmd-document .smartmd-field textarea { resize: vertical; min-height: 84px; }
+.smartmd-document .smartmd-field :disabled { background: #f2f5f7; color: #5d6c78; }
+.smartmd-document .smartmd-field [aria-invalid="true"] { border-color: #d98b80; }
+.smartmd-document .smartmd-daterange { display: flex; align-items: center; gap: 8px; }
+.smartmd-document .smartmd-daterange input { flex: 1; min-width: 0; }
+.smartmd-document .smartmd-choices { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.smartmd-document .smartmd-choice { display: inline-flex; align-items: center; gap: 6px; font-size: .92em; }
+.smartmd-document .smartmd-field-error, .smartmd-document .smartmd-form-message { color: #a34237; font-size: .82em; margin: 0; }
+.smartmd-document .smartmd-form-note { font-size: .84em; color: #5d6c78; margin: 0 0 10px; }
+.smartmd-document .smartmd-form-note.is-warning { color: #8a6420; }
+.smartmd-document .smartmd-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.smartmd-document .smartmd-form-primary, .smartmd-document .smartmd-form-secondary { border-radius: 7px; padding: 8px 14px; font: inherit; font-size: .88em; cursor: pointer; }
+.smartmd-document .smartmd-form-primary { border: 0; background: #2f7a68; color: #fff; }
+.smartmd-document .smartmd-form-secondary { border: 1px solid #d5dde3; background: #fff; color: #273347; }
+.smartmd-document .smartmd-form-primary:disabled, .smartmd-document .smartmd-form-secondary:disabled { opacity: .45; cursor: default; }
+.smartmd-document .smartmd-form-values { margin: .4em 0 0; }
+.smartmd-document .smartmd-form-values caption { text-align: left; font-size: .82em; color: #5d6c78; padding-bottom: 6px; }
+.smartmd-document .smartmd-form-values th { width: 34%; }
+.smartmd-document .smartmd-form-values td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.smartmd-document .smartmd-form-confirm { display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 700px) {
+  .smartmd-document .smartmd-form-card { padding: 12px 12px; }
+  .smartmd-document .smartmd-daterange { flex-wrap: wrap; }
+  .smartmd-document .smartmd-daterange input { flex-basis: 100%; }
+  .smartmd-document .smartmd-form-values th, .smartmd-document .smartmd-form-values td { padding: 8px 10px; }
+  .smartmd-document .smartmd-form-actions { justify-content: stretch; }
+  .smartmd-document .smartmd-form-actions button { flex: 1; }
+}
